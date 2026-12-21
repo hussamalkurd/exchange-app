@@ -3,9 +3,7 @@
 // Without Redis env vars (local dev), falls back to an in-memory copy.
 
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { createRequire } from 'node:module'
-
-const defaults = createRequire(import.meta.url)('../src/data/manual-rates.json')
+import defaults from '../src/data/default-rates.js'
 
 const KEY = 'dollar-top:manual-rates'
 const BASES = ['ILS', 'JOD', 'EGP', 'USD']

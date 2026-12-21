@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import defaultManual from './data/manual-rates.json'
+import defaultManual from './data/default-rates.js'
 
 export const CURRENCIES = {
   ILS: { flag: '🇮🇱', name: 'الشيكل', tab: 'الشيكل' },
