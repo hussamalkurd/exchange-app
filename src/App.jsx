@@ -5,6 +5,7 @@ import {
   CreditCard, X, Zap, Send, Globe2, HandCoins, MessageCircle, BriefcaseBusiness,
 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
+import { BASES, CODES, CURRENCIES, MANUAL, convert, formatRate, manualQuote, officialRate, useOfficialRates } from './rates'
 
 const NAV = [
   ['الرئيسية', '#home'],
@@ -23,16 +24,6 @@ const SERVICES = [
   [CreditCard, 'الدفع الإلكتروني', 'ادفع واستلم إلكترونياً بسرعة وأمان، أينما كنت.'],
 ]
 
-// Illustrative rates, quoted in Egyptian pounds (EGP) per one unit of the currency.
-const RATES = [
-  { flag: '🇺🇸', name: 'الدولار الأمريكي', code: 'USD', buy: 50.2, sell: 50.55 },
-  { flag: '🇪🇺', name: 'اليورو', code: 'EUR', buy: 58.4, sell: 58.85 },
-  { flag: '🇬🇧', name: 'الجنيه الإسترليني', code: 'GBP', buy: 68.15, sell: 68.7 },
-  { flag: '🇸🇦', name: 'الريال السعودي', code: 'SAR', buy: 13.25, sell: 13.48 },
-  { flag: '🇦🇪', name: 'الدرهم الإماراتي', code: 'AED', buy: 13.58, sell: 13.78 },
-]
-const LOCAL = { flag: '🇪🇬', code: 'EGP' }
-
 const WHY = [
   [ShieldCheck, 'الأمان والموثوقية', 'نهتم بخصوصية معاملاتك ووضوح كل تفاصيلها.'],
   [Zap, 'سرعة تنفيذ المعاملات', 'إجراءات بسيطة تساعدك على إتمام ما تحتاجه بكفاءة.'],
@@ -50,13 +41,14 @@ const FAQS = [
   ['كيف يمكنني معرفة سعر الصرف؟', 'تُعرض الأسعار الاسترشادية في هذه الصفحة، ولتأكيد السعر المتاح لمعاملتك تواصل مع فريقنا قبل التنفيذ.'],
   ['ما المستندات المطلوبة للتحويل؟', 'تختلف المتطلبات بحسب نوع الحوالة والجهة المستفيدة. سيوضح لك فريقنا المستندات المطلوبة قبل البدء.'],
   ['كم تستغرق الحوالة الدولية؟', 'تتباين مدة التنفيذ حسب الوجهة والبنوك الوسيطة. سنشاركك المدة التقديرية عند تقديم طلبك.'],
-  ['هل أسعار الصرف محدثة مباشرة؟', 'الأسعار في هذا العرض هي أمثلة توضيحية وليست أسعار سوق مباشرة. يرجى التواصل للحصول على سعر مؤكد.'],
+  ['هل أسعار الصرف محدثة مباشرة؟', 'السعر الرسمي للبنك المركزي يتحدّث تلقائياً، وأسعار الشراء والبيع لدينا يحدّثها فريقنا خلال اليوم. لتأكيد السعر النهائي لمعاملتك تواصل معنا.'],
 ]
 
 const TICKER = ['نحو تجربة مالية أكثر وضوحاً', 'أسعار شفافة', 'خدمة موثوقة', 'حلول لك ولأعمالك', 'دفع إلكتروني آمن', 'تحويلات محلية ودولية', 'دعم شخصي في كل خطوة']
 
 const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const rateFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+const dateFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })
 
 function Brand() {
   return (
@@ -71,34 +63,34 @@ function Eyebrow({ children, light }) {
   return <p className={`eyebrow ${light ? 'light' : ''}`}><span aria-hidden="true" />{children}</p>
 }
 
-function Converter() {
-  const [code, setCode] = useState('USD')
-  const [toLocal, setToLocal] = useState(true)
-  const [amount, setAmount] = useState('1000')
-  const rate = RATES.find((r) => r.code === code)
-  const value = parseFloat(amount.replace(/,/g, '')) || 0
-  // Customer sells foreign currency to us at our buy rate; buys it at our sell rate.
-  const result = toLocal ? value * rate.buy : value / rate.sell
-  const from = toLocal ? rate : LOCAL
-  const to = toLocal ? LOCAL : rate
-  const unit = toLocal ? `1 ${rate.code} = ${rateFmt.format(rate.buy)} EGP` : `1 EGP = ${rateFmt.format(1 / rate.sell)} ${rate.code}`
-
-  const picker = (
+function CurrencySelect({ value, onChange, label }) {
+  return (
     <label className="currency-select">
-      <span className="sr-only">اختر العملة</span>
-      <select value={code} onChange={(e) => setCode(e.target.value)}>
-        {RATES.map((r) => <option key={r.code} value={r.code}>{r.flag} {r.code}</option>)}
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {CODES.map((c) => <option key={c} value={c}>{CURRENCIES[c].flag} {c}</option>)}
       </select>
       <ChevronDown size={14} aria-hidden="true" />
     </label>
   )
-  const local = <span className="currency-pill" dir="ltr">{LOCAL.flag} {LOCAL.code}</span>
+}
+
+const SOURCE_LABEL = { manual: 'سعر الدولار توب', official: 'السعر الرسمي للبنك المركزي' }
+
+function Converter({ official }) {
+  const [from, setFrom] = useState('USD')
+  const [to, setTo] = useState('ILS')
+  const [amount, setAmount] = useState('1000')
+  const value = parseFloat(amount.replace(/,/g, '')) || 0
+  const quote = convert(official, value, from, to)
+  const waiting = quote.source === 'none' && official.status === 'loading'
+  const swap = () => { setFrom(to); setTo(from) }
 
   return (
     <div className="rate-card">
       <div className="card-top">
         <span>محوّل العملات</span>
-        <span className="badge"><i aria-hidden="true" />أسعار توضيحية</span>
+        <span className="badge"><i aria-hidden="true" />{MANUAL.demo ? 'أسعار تجريبية' : 'أسعار اليوم'}</span>
       </div>
       <div className="amount">
         <label htmlFor="send-amount">أنت ترسل</label>
@@ -108,26 +100,88 @@ function Converter() {
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ''))}
           />
-          {from === LOCAL ? local : picker}
+          <CurrencySelect value={from} onChange={setFrom} label="عملة الإرسال" />
         </div>
       </div>
       <div className="swap">
         <span />
-        <button type="button" onClick={() => setToLocal(!toLocal)} aria-label="تبديل اتجاه التحويل"><ArrowUpDown size={16} /></button>
+        <button type="button" onClick={swap} aria-label="تبديل العملتين"><ArrowUpDown size={16} /></button>
         <span />
       </div>
       <div className="amount receive">
         <span className="amount-label">المستلم يحصل على</span>
         <div className="amount-row">
-          <output dir="ltr" htmlFor="send-amount" aria-live="polite">{money.format(result)}</output>
-          {to === LOCAL ? local : picker}
+          <output dir="ltr" htmlFor="send-amount" aria-live="polite">
+            {quote.value === undefined ? (waiting ? '…' : '—') : money.format(quote.value)}
+          </output>
+          <CurrencySelect value={to} onChange={setTo} label="عملة الاستلام" />
         </div>
       </div>
       <div className="rate-footer">
-        <span>سعر استرشادي</span>
-        <b dir="ltr">{unit}</b>
+        <span>{SOURCE_LABEL[quote.source] ?? 'سعر استرشادي'}</span>
+        <b dir="ltr">{quote.rate ? `1 ${from} = ${formatRate(quote.rate)} ${to}` : '—'}</b>
       </div>
       <a className="button button-block" href="#contact">اطلب هذا السعر <ArrowLeft size={17} /></a>
+    </div>
+  )
+}
+
+function RatesPanel({ official }) {
+  const [base, setBase] = useState(BASES[0])
+  const rows = CODES.filter((c) => c !== base && (manualQuote(base, c) || official.status !== 'error'))
+  const officialNote = {
+    loading: 'جارٍ تحميل السعر الرسمي…',
+    ready: `السعر الرسمي: ${official.date ? dateFmt.format(new Date(official.date)) : ''}`,
+    error: 'تعذّر تحميل السعر الرسمي حالياً',
+  }[official.status]
+
+  return (
+    <div className="rates-panel">
+      <div className="rates-panel-head">
+        <div>
+          <h3>أسعار العملات مقابل {CURRENCIES[base].name}</h3>
+          <p>
+            <span className="pulse" aria-hidden="true" />
+            {officialNote} · أسعارنا: {dateTimeFmt.format(new Date(MANUAL.updatedAt))}{MANUAL.demo && ' (تجريبية)'}
+          </p>
+        </div>
+        <Clock3 size={20} aria-hidden="true" />
+      </div>
+      <div className="base-tabs" role="group" aria-label="العملة الأساسية">
+        {BASES.map((b) => (
+          <button key={b} type="button" aria-pressed={b === base} onClick={() => setBase(b)}>
+            <span aria-hidden="true">{CURRENCIES[b].flag}</span> {CURRENCIES[b].tab ?? CURRENCIES[b].name}
+          </button>
+        ))}
+      </div>
+      <table className="rate-table">
+        <thead>
+          <tr><th scope="col">العملة</th><th scope="col">السعر الرسمي</th><th scope="col">نشتري</th><th scope="col">نبيع</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((code) => {
+            const q = manualQuote(base, code)
+            const off = officialRate(official, base, code)
+            return (
+              <tr key={code}>
+                <th scope="row">
+                  <span className="currency-name">
+                    <span className="flag" aria-hidden="true">{CURRENCIES[code].flag}</span>
+                    <span><span className="currency-label">{CURRENCIES[code].name}</span><small dir="ltr">{code}</small></span>
+                  </span>
+                </th>
+                <td dir="ltr" className="official">{off === undefined && official.status === 'loading' ? <span className="skeleton" /> : formatRate(off)}</td>
+                <td dir="ltr">{formatRate(q?.buy)}</td>
+                <td dir="ltr">{formatRate(q?.sell)}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="disclaimer">
+        السعر الرسمي هو السعر التمثيلي المنشور من بنك إسرائيل ويتحدّث تلقائياً، وسعرا الريال والدرهم محسوبان من ربطهما الرسمي بالدولار.
+        أسعار الشراء والبيع هي أسعار الدولار توب{MANUAL.demo ? ' (حالياً أرقام تجريبية)' : ''}، ويرجى التواصل لتأكيد السعر النهائي لمعاملتك.
+      </p>
     </div>
   )
 }
@@ -138,6 +192,7 @@ export default function App() {
   const [sent, setSent] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const year = useMemo(() => new Date().getFullYear(), [])
+  const official = useOfficialRates()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -192,7 +247,7 @@ export default function App() {
             </ul>
           </div>
           <div className="exchange-visual">
-            <Converter />
+            <Converter official={official} />
             <div className="mini-card" aria-hidden="true">
               <span className="mini-icon"><Globe2 /></span>
               <span><small>وجهات عالمية</small><b>تحويلات بلا تعقيد</b></span>
@@ -232,36 +287,10 @@ export default function App() {
           <div className="rates-copy">
             <Eyebrow light>أسعار بشفافية</Eyebrow>
             <h2>أسعار العملات<br /><em>بكل وضوح.</em></h2>
-            <p>نمنحك رؤية واضحة قبل اتخاذ القرار. تواصل معنا لتأكيد السعر المتاح لمعاملتك.</p>
+            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا، بالشيكل والدينار والجنيه المصري والدولار.</p>
             <a href="#contact" className="outline-button">تواصل لتأكيد السعر <ArrowLeft size={17} /></a>
           </div>
-          <div className="rates-panel">
-            <div className="rates-panel-head">
-              <div>
-                <h3>أسعار العملات مقابل الجنيه المصري</h3>
-                <p><span className="pulse" aria-hidden="true" />بيانات تجريبية توضيحية</p>
-              </div>
-              <Clock3 size={20} aria-hidden="true" />
-            </div>
-            <table className="rate-table">
-              <thead><tr><th scope="col">العملة</th><th scope="col">نشتري</th><th scope="col">نبيع</th></tr></thead>
-              <tbody>
-                {RATES.map((r) => (
-                  <tr key={r.code}>
-                    <th scope="row">
-                      <span className="currency-name">
-                        <span className="flag" aria-hidden="true">{r.flag}</span>
-                        <span>{r.name}<small dir="ltr">{r.code}</small></span>
-                      </span>
-                    </th>
-                    <td dir="ltr">{money.format(r.buy)}</td>
-                    <td dir="ltr">{money.format(r.sell)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="disclaimer">تنبيه: الأسعار أعلاه مثال توضيحي فقط، وليست أسعار سوق مباشرة أو عرضاً ملزماً.</p>
-          </div>
+          <RatesPanel official={official} />
         </div>
       </section>
 

@@ -261,11 +261,22 @@ img, svg { flex-shrink: 0; }
 .pulse { animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 #cc8f0166; } 70%, 100% { box-shadow: 0 0 0 8px #cc8f0100; } }
 
+.base-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; margin-bottom: 14px; background: var(--pale); border-radius: 14px; }
+.base-tabs button {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; cursor: pointer;
+  font-size: 14.5px; font-weight: 600; color: var(--muted); transition: background .2s, color .2s, box-shadow .2s;
+}
+.base-tabs button:hover { color: var(--ink); }
+.base-tabs button[aria-pressed='true'] { background: var(--black); color: var(--gold-light); box-shadow: var(--shadow-sm); }
+.rate-table td.official { color: var(--muted); font-weight: 600; }
+.skeleton { display: inline-block; width: 52px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #eee8dc, #f8f4ec, #eee8dc); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
 .rate-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .rate-table thead th { padding: 10px 12px; background: var(--pale); color: var(--muted); font-size: 13px; font-weight: 600; text-align: start; }
 .rate-table thead th:first-child { border-start-start-radius: 10px; border-end-start-radius: 10px; }
 .rate-table thead th:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
-.rate-table thead th:not(:first-child), .rate-table td { text-align: left; width: 22%; }
+.rate-table thead th:not(:first-child), .rate-table td { text-align: left; width: 18%; }
 .rate-table tbody tr { border-bottom: 1px solid #f0ebe1; transition: background .15s; }
 .rate-table tbody tr:last-child { border-bottom: 0; }
 .rate-table tbody tr:hover { background: #fdfaf3; }
@@ -465,7 +476,12 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
   .rates-panel { padding: 16px; }
   .rate-table { font-size: 14px; }
   .rate-table thead th, .rate-table tbody th, .rate-table td { padding-inline: 8px; }
-  .rate-table td { font-size: 15px; }
+  .rate-table td { font-size: 14px; }
+  .rate-table thead th { font-size: 12px; }
+  .currency-label { display: none; }
+  .currency-name small { font-size: 14px; color: var(--ink); font-weight: 700; }
+  .base-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .base-tabs button { font-size: 14px; padding-inline: 8px; }
   .currency-name { gap: 8px; }
   .currency-name .flag { width: 30px; height: 30px; font-size: 17px; }
   .about-art { height: 290px; }
