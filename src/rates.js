@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import manual from './data/manual-rates.json'
+import defaultManual from './data/manual-rates.json'
 
 export const CURRENCIES = {
   ILS: { flag: '🇮🇱', name: 'الشيكل', tab: 'الشيكل' },
@@ -12,12 +12,11 @@ export const CURRENCIES = {
   AED: { flag: '🇦🇪', name: 'الدرهم الإماراتي' },
 }
 export const CODES = Object.keys(CURRENCIES)
-export const BASES = Object.keys(manual.bases).filter((c) => CURRENCIES[c])
-export const MANUAL = manual
+export const BASES = ['ILS', 'JOD', 'EGP', 'USD']
 
 /** Company buy/sell quote for 1 `code` priced in `base`, or undefined. */
-export function manualQuote(base, code) {
-  return manual.bases[base]?.find((r) => r.code === code)
+export function manualQuote(manual, base, code) {
+  return manual?.bases?.[base]?.find((r) => r.code === code)
 }
 
 /** Official cross rate: price of 1 `code` in `base`, or undefined if unknown. */
@@ -32,15 +31,29 @@ export function officialRate(official, base, code) {
  * Prefers the company's own quote (we buy `from` at our buy rate, or sell `to` at our sell rate),
  * and falls back to the official central bank rate.
  */
-export function convert(official, amount, from, to) {
+export function convert(manual, official, amount, from, to) {
   if (from === to) return { value: amount, rate: 1, source: 'same' }
-  const weBuy = manualQuote(to, from)
+  const weBuy = manualQuote(manual, to, from)
   if (weBuy) return { value: amount * weBuy.buy, rate: weBuy.buy, source: 'manual' }
-  const weSell = manualQuote(from, to)
+  const weSell = manualQuote(manual, from, to)
   if (weSell) return { value: amount / weSell.sell, rate: 1 / weSell.sell, source: 'manual' }
   const rate = officialRate(official, to, from)
   if (rate) return { value: amount * rate, rate, source: 'official' }
   return { value: undefined, rate: undefined, source: 'none' }
+}
+
+/** Company rates saved from the admin page. Starts with the bundled copy, then loads the live one. */
+export function useManualRates() {
+  const [rates, setRates] = useState(defaultManual)
+  useEffect(() => {
+    let alive = true
+    fetch('/api/rates')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((data) => alive && data?.bases && setRates(data))
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
+  return rates
 }
 
 /** Fetches the official rates once per page load. */
