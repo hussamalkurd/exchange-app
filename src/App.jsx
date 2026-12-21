@@ -5,7 +5,7 @@ import {
   CreditCard, X, Zap, Send, Globe2, HandCoins, MessageCircle, BriefcaseBusiness,
 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
-import { BASES, CODES, CURRENCIES, MANUAL, convert, formatRate, manualQuote, officialRate, useOfficialRates } from './rates'
+import { BASES, CODES, CURRENCIES, convert, formatRate, manualQuote, officialRate, useManualRates, useOfficialRates } from './rates'
 
 const NAV = [
   ['الرئيسية', '#home'],
@@ -77,12 +77,12 @@ function CurrencySelect({ value, onChange, label }) {
 
 const SOURCE_LABEL = { manual: 'سعر الدولار توب', official: 'السعر الرسمي للبنك المركزي' }
 
-function Converter({ official }) {
+function Converter({ manual, official }) {
   const [from, setFrom] = useState('USD')
   const [to, setTo] = useState('ILS')
   const [amount, setAmount] = useState('1000')
   const value = parseFloat(amount.replace(/,/g, '')) || 0
-  const quote = convert(official, value, from, to)
+  const quote = convert(manual, official, value, from, to)
   const waiting = quote.source === 'none' && official.status === 'loading'
   const swap = () => { setFrom(to); setTo(from) }
 
@@ -90,7 +90,7 @@ function Converter({ official }) {
     <div className="rate-card">
       <div className="card-top">
         <span>محوّل العملات</span>
-        <span className="badge"><i aria-hidden="true" />{MANUAL.demo ? 'أسعار تجريبية' : 'أسعار اليوم'}</span>
+        <span className="badge"><i aria-hidden="true" />{manual.demo ? 'أسعار تجريبية' : 'أسعار اليوم'}</span>
       </div>
       <div className="amount">
         <label htmlFor="send-amount">أنت ترسل</label>
@@ -126,9 +126,9 @@ function Converter({ official }) {
   )
 }
 
-function RatesPanel({ official }) {
+function RatesPanel({ manual, official }) {
   const [base, setBase] = useState(BASES[0])
-  const rows = CODES.filter((c) => c !== base && (manualQuote(base, c) || official.status !== 'error'))
+  const rows = CODES.filter((c) => c !== base && (manualQuote(manual, base, c) || official.status !== 'error'))
   const officialNote = {
     loading: 'جارٍ تحميل السعر الرسمي…',
     ready: `السعر الرسمي: ${official.date ? dateFmt.format(new Date(official.date)) : ''}`,
@@ -142,7 +142,7 @@ function RatesPanel({ official }) {
           <h3>أسعار العملات مقابل {CURRENCIES[base].name}</h3>
           <p>
             <span className="pulse" aria-hidden="true" />
-            {officialNote} · أسعارنا: {dateTimeFmt.format(new Date(MANUAL.updatedAt))}{MANUAL.demo && ' (تجريبية)'}
+            {officialNote} · أسعارنا: {dateTimeFmt.format(new Date(manual.updatedAt))}{manual.demo && ' (تجريبية)'}
           </p>
         </div>
         <Clock3 size={20} aria-hidden="true" />
@@ -160,7 +160,7 @@ function RatesPanel({ official }) {
         </thead>
         <tbody>
           {rows.map((code) => {
-            const q = manualQuote(base, code)
+            const q = manualQuote(manual, base, code)
             const off = officialRate(official, base, code)
             return (
               <tr key={code}>
@@ -180,7 +180,7 @@ function RatesPanel({ official }) {
       </table>
       <p className="disclaimer">
         السعر الرسمي هو السعر التمثيلي المنشور من بنك إسرائيل ويتحدّث تلقائياً، وسعرا الريال والدرهم محسوبان من ربطهما الرسمي بالدولار.
-        أسعار الشراء والبيع هي أسعار الدولار توب{MANUAL.demo ? ' (حالياً أرقام تجريبية)' : ''}، ويرجى التواصل لتأكيد السعر النهائي لمعاملتك.
+        أسعار الشراء والبيع هي أسعار الدولار توب{manual.demo ? ' (حالياً أرقام تجريبية)' : ''}، ويرجى التواصل لتأكيد السعر النهائي لمعاملتك.
       </p>
     </div>
   )
@@ -193,6 +193,7 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false)
   const year = useMemo(() => new Date().getFullYear(), [])
   const official = useOfficialRates()
+  const manual = useManualRates()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -247,7 +248,7 @@ export default function App() {
             </ul>
           </div>
           <div className="exchange-visual">
-            <Converter official={official} />
+            <Converter manual={manual} official={official} />
             <div className="mini-card" aria-hidden="true">
               <span className="mini-icon"><Globe2 /></span>
               <span><small>وجهات عالمية</small><b>تحويلات بلا تعقيد</b></span>
@@ -290,7 +291,7 @@ export default function App() {
             <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا، بالشيكل والدينار والجنيه المصري والدولار.</p>
             <a href="#contact" className="outline-button">تواصل لتأكيد السعر <ArrowLeft size={17} /></a>
           </div>
-          <RatesPanel official={official} />
+          <RatesPanel manual={manual} official={official} />
         </div>
       </section>
 
