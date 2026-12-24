@@ -140,7 +140,7 @@ function Converter({ manual, official }) {
 
 function RatesPanel({ manual, official }) {
   const [base, setBase] = useState(BASES[0])
-  const rows = CODES.filter((c) => c !== base && (manualQuote(manual, base, c) || official.status !== 'error'))
+  const rows = CODES.filter((c) => c !== base && (manualQuote(manual, base, c, official) || official.status !== 'error'))
   const officialNote = {
     loading: 'جارٍ تحميل السعر الرسمي…',
     ready: `السعر الرسمي: ${official.date ? dateFmt.format(new Date(official.date)) : ''}`,
@@ -172,7 +172,7 @@ function RatesPanel({ manual, official }) {
         </thead>
         <tbody>
           {rows.map((code) => {
-            const q = manualQuote(manual, base, code)
+            const q = manualQuote(manual, base, code, official)
             const off = officialRate(official, base, code)
             return (
               <tr key={code}>
@@ -222,7 +222,21 @@ export default function App() {
   }, [menu])
 
   const closeMenu = () => setMenu(false)
-  const submit = (e) => { e.preventDefault(); setSent(true); e.currentTarget.reset() }
+  // The form has no backend: it opens WhatsApp with the message ready, so it reaches the team for sure.
+  const submit = (e) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const text = [
+      `مرحباً، أنا ${f.get('name')}`,
+      `رقم الهاتف: ${f.get('phone')}`,
+      f.get('email') ? `البريد: ${f.get('email')}` : null,
+      '',
+      f.get('message'),
+    ].filter((line) => line !== null).join('\n')
+    window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+    setSent(true)
+    e.currentTarget.reset()
+  }
 
   return <>
     <a className="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -354,7 +368,6 @@ export default function App() {
           <Eyebrow>عن الدولار توب</Eyebrow>
           <h2>شريكك الموثوق في عالم الخدمات المالية</h2>
           <p>في شركة الدولار توب للصرافة والدفع الإلكتروني، نؤمن أن التعاملات المالية الجيدة تبدأ بالاستماع والفهم. لهذا نعمل على تقديم خدمات صرافة وتحويل أموال بلمسة إنسانية واضحة، مع إتاحة المساحة لفريقنا لشرح الخيارات المناسبة لك.</p>
-          <p>هذه مساحة لتعريف عملائك بقصة الشركة ورسالتها وخبرتها الفعلية، بما يتوافق مع معلوماتك المعتمدة.</p>
           <a className="text-link" href="#contact">تعرّف علينا أكثر <ArrowLeft size={18} /></a>
         </div>
       </section>
@@ -401,15 +414,15 @@ export default function App() {
         </div>
         <form className="contact-form" onSubmit={submit}>
           <h3>أرسل لنا رسالة</h3>
-          <p className="form-sub">نرد عادةً خلال ساعات العمل.</p>
+          <p className="form-sub">رسالتك بتوصلنا مباشرة على واتساب.</p>
           <div className="form-grid">
             <label>الاسم<input name="name" required autoComplete="name" placeholder="الاسم الكامل" /></label>
             <label>رقم الهاتف<input name="phone" required type="tel" autoComplete="tel" dir="ltr" placeholder="+972 5X XXX XXXX" /></label>
           </div>
-          <label>البريد الإلكتروني<input name="email" required type="email" autoComplete="email" dir="ltr" placeholder="name@example.com" /></label>
+          <label>البريد الإلكتروني <span className="optional">(اختياري)</span><input name="email" type="email" autoComplete="email" dir="ltr" placeholder="name@example.com" /></label>
           <label>كيف يمكننا مساعدتك؟<textarea name="message" required rows="4" placeholder="اكتب رسالتك هنا" /></label>
-          {sent && <p className="success" role="status"><Check size={18} /> شكراً لتواصلك معنا. تم تسجيل رسالتك بنجاح.</p>}
-          <button className="button button-large button-block" type="submit">إرسال الرسالة <ArrowLeft size={18} /></button>
+          {sent && <p className="success" role="status"><Check size={18} /> فتحنا لك واتساب والرسالة جاهزة. اضغط إرسال هناك حتى توصلنا.</p>}
+          <button className="button button-large button-block" type="submit"><MessageCircle size={18} /> إرسال عبر واتساب</button>
         </form>
       </section>
     </main>

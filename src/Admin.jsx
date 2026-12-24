@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowUpLeft, Check, Lock, LogOut, Save, Wand2 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
 import { BASES, CODES, CURRENCIES, formatRate, officialRate, useOfficialRates } from './rates'
+import { quoteProblem } from './data/rate-rules.js'
 
 const SESSION_KEY = 'dollar-top-admin'
 const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -35,7 +36,7 @@ function toDraft(rates) {
 const num = (s) => (s.trim() === '' ? undefined : Number(s.replace(/,/g, '')))
 
 /** Form -> payload for the API, plus problems per cell. */
-function fromDraft(draft) {
+function fromDraft(draft, official) {
   const bases = {}
   const errors = {}
   for (const base of BASES) {
@@ -46,6 +47,8 @@ function fromDraft(draft) {
       if (b === undefined && s === undefined) continue
       const bad = (n) => n === undefined || !Number.isFinite(n) || n <= 0
       if (bad(b) || bad(s)) { errors[`${base}.${code}`] = 'اكتب سعر الشراء والبيع معاً بأرقام صحيحة'; continue }
+      const problem = quoteProblem(b, s, officialRate(official, base, code))
+      if (problem) { errors[`${base}.${code}`] = problem; continue }
       bases[base].push({ code, buy: b, sell: s })
     }
   }
@@ -109,7 +112,7 @@ function Editor({ password, onLogout }) {
       .catch((err) => setStatus({ type: 'error', text: `تعذّر تحميل الأسعار: ${err.message}` }))
   }, [])
 
-  const { payload, errors } = useMemo(() => (draft ? fromDraft(draft) : { payload: null, errors: {} }), [draft])
+  const { payload, errors } = useMemo(() => (draft ? fromDraft(draft, official) : { payload: null, errors: {} }), [draft, official])
   const dirty = draft && saved && JSON.stringify(draft) !== JSON.stringify(toDraft(saved))
 
   useEffect(() => {
@@ -141,7 +144,13 @@ function Editor({ password, onLogout }) {
   }
 
   const save = async () => {
-    if (Object.keys(errors).length) { setStatus({ type: 'error', text: 'في أسعار ناقصة أو غلط، صلّحها قبل الحفظ' }); return }
+    const bad = Object.keys(errors)
+    if (bad.length) {
+      const [b] = bad[0].split('.')
+      setBase(b)
+      setStatus({ type: 'error', text: `في ${bad.length} سعر غلط أو ناقص (أول واحد بتبويب ${CURRENCIES[b].tab})، صلّحهم قبل الحفظ` })
+      return
+    }
     setStatus({ type: 'saving' })
     try {
       const rates = await api('PUT', password, payload)
@@ -191,10 +200,6 @@ function Editor({ password, onLogout }) {
               {rows.map(([code, cell]) => {
                 const off = officialRate(official, base, code)
                 const err = errors[`${base}.${code}`]
-                const b = num(cell.buy)
-                const s = num(cell.sell)
-                const inverted = b > 0 && s > 0 && s < b
-                const far = off && [b, s].some((v) => v > 0 && Math.abs(v / off - 1) > 0.1)
                 return (
                   <tr key={code} className={err ? 'has-error' : ''}>
                     <th scope="row">
@@ -203,8 +208,6 @@ function Editor({ password, onLogout }) {
                         <span>{CURRENCIES[code].name}<small dir="ltr">{code}</small></span>
                       </span>
                       {err && <span className="admin-cell-note error">{err}</span>}
-                      {!err && inverted && <span className="admin-cell-note">تنبيه: سعر البيع أقل من سعر الشراء</span>}
-                      {!err && !inverted && far && <span className="admin-cell-note">تنبيه: السعر بعيد أكثر من 10٪ عن السعر الرسمي</span>}
                     </th>
                     <td dir="ltr" className="official">{formatRate(off)}</td>
                     <td><input dir="ltr" inputMode="decimal" aria-label={`سعر شراء ${code}`} value={cell.buy} onChange={(e) => setCell(code, 'buy', e.target.value)} placeholder="—" /></td>

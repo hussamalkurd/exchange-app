@@ -4,6 +4,8 @@
 
 import { createHash, timingSafeEqual } from 'node:crypto'
 import defaults from '../src/data/default-rates.js'
+import { quoteProblem } from '../src/data/rate-rules.js'
+import { getOfficialRates } from './_boi.js'
 
 const KEY = 'dollar-top:manual-rates'
 const BASES = ['ILS', 'JOD', 'EGP', 'USD']
@@ -102,6 +104,14 @@ export async function handleRatesRequest({ method, headers, body }) {
 
   const { rates, error } = validateRates(body)
   if (error) return { status: 400, json: { error } }
+  const official = await getOfficialRates().catch(() => null) // if the bank is down, only the buy/sell order is checked
+  for (const [base, rows] of Object.entries(rates.bases)) {
+    for (const { code, buy, sell } of rows) {
+      const rate = official ? official.ils[code] / official.ils[base] : undefined
+      const problem = quoteProblem(buy, sell, Number.isFinite(rate) ? rate : undefined)
+      if (problem) return { status: 400, json: { error: `${code} مقابل ${base}: ${problem}` } }
+    }
+  }
   await saveRates(rates)
   return { status: 200, json: rates }
 }

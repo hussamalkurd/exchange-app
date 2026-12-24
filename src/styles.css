@@ -383,6 +383,7 @@ img, svg { flex-shrink: 0; }
 .contact-form h3 { font-size: 22px; }
 .form-sub { margin: 4px 0 24px; color: var(--muted); font-size: 14.5px; }
 .contact-form label { display: block; margin-bottom: 16px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.contact-form .optional { color: var(--muted); font-weight: 500; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .contact-form input, .contact-form textarea {
   display: block; width: 100%; margin-top: 7px; padding: 12px 14px;
