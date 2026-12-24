@@ -7,9 +7,6 @@ export const CURRENCIES = {
   JOD: { flag: '🇯🇴', name: 'الدينار الأردني', tab: 'الدينار' },
   EGP: { flag: '🇪🇬', name: 'الجنيه المصري', tab: 'الجنيه المصري' },
   EUR: { flag: '🇪🇺', name: 'اليورو' },
-  GBP: { flag: '🇬🇧', name: 'الجنيه الإسترليني' },
-  SAR: { flag: '🇸🇦', name: 'الريال السعودي' },
-  AED: { flag: '🇦🇪', name: 'الدرهم الإماراتي' },
 }
 export const CODES = Object.keys(CURRENCIES)
 export const BASES = ['ILS', 'JOD', 'EGP', 'USD']

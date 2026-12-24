@@ -7,7 +7,7 @@ import defaults from '../src/data/default-rates.js'
 
 const KEY = 'dollar-top:manual-rates'
 const BASES = ['ILS', 'JOD', 'EGP', 'USD']
-const CODES = ['ILS', 'USD', 'JOD', 'EGP', 'EUR', 'GBP', 'SAR', 'AED']
+const CODES = ['ILS', 'USD', 'JOD', 'EGP', 'EUR']
 const MAX_LOGIN_FAILURES = 10
 const LOCKOUT_SECONDS = 15 * 60
 

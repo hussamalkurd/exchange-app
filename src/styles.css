@@ -374,6 +374,9 @@ img, svg { flex-shrink: 0; }
 .contact-icon svg { width: 20px; }
 .contact-list small { display: block; color: var(--muted); font-size: 13px; font-weight: 500; }
 .contact-list > * > span:last-child { display: block; line-height: 1.5; }
+.contact-phones a { display: block; width: fit-content; transition: color .2s; }
+.contact-phones a:hover { color: var(--gold-text); }
+.contact-sub { display: block; color: var(--muted); font-size: 13.5px; font-weight: 500; }
 .placeholder-note { display: block; margin-top: 18px; font-size: 12.5px; color: var(--muted); }
 
 .contact-form { padding: 34px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); border-top: 4px solid var(--gold); }
