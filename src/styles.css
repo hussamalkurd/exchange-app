@@ -673,3 +673,21 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
 .transfer-group + .transfer-group { margin-top: 40px; }
 .transfer-group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 22px; }
 .transfer-group-title small { color: var(--muted); font-size: 15px; font-weight: 500; }
+
+/* WhatsApp-style account text */
+.transfer-card header { display: grid; gap: 8px; }
+.cut-badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; background: var(--black); color: var(--on-dark); border-radius: 999px; font-size: 13.5px; }
+.cut-badge b { color: var(--gold-light); }
+.wa-text { padding: 16px; background: var(--pale); border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; line-height: 1.85; color: var(--ink); overflow-wrap: anywhere; }
+.wa-text p { margin: 0; text-align: start; unicode-bidi: plaintext; }
+.wa-text .wa-gap { height: 10px; }
+.wa-text strong { font-weight: 700; }
+.wa-text code { padding: 1px 6px; background: #fff; border: 1px solid var(--line); border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+.copy-chip {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; margin-inline-start: 6px; padding: 0; vertical-align: middle;
+  background: #fff; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); cursor: pointer;
+}
+.copy-chip:hover { color: var(--ink); border-color: var(--gold); }
+.admin-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.button-outline-dark { min-height: 40px; padding: 8px 14px; background: #fff; color: var(--ink); border-color: var(--line); box-shadow: none; }
+.button-outline-dark:hover { border-color: var(--gold); background: #fff; box-shadow: none; }

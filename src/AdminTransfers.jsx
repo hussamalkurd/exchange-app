@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, Plus, Save, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { api } from './adminApi'
 import { COUNTRIES, FLAG_OF } from './data/countries.js'
+import { textOf } from './data/transfer-text.js'
+import defaults from './data/default-transfers.js'
 
 const PATH = '/api/transfers'
-const FIELDS = ['country', 'flag', 'title', 'details', 'min', 'duration', 'cut', 'notes']
+const FIELDS = ['country', 'flag', 'title', 'text', 'cut']
 const OTHER = '__other'
 const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 const blank = (country = '') => ({
   id: `m${Date.now().toString(36)}`, country, flag: FLAG_OF[country] ?? '',
-  title: '', details: '', min: '', duration: '', cut: '', notes: '', active: true,
+  title: '', text: '', cut: '', active: true,
 })
-const normalize = (methods) => methods.map((m) => ({ ...blank(), ...Object.fromEntries(FIELDS.map((f) => [f, m[f] ?? ''])), id: m.id, active: m.active !== false }))
+// One text block per account; older accounts with separate fields are merged into it.
+const normalize = (methods) => methods.map((m) => ({
+  ...blank(), ...Object.fromEntries(FIELDS.map((f) => [f, m[f] ?? ''])), text: textOf(m), id: m.id, active: m.active !== false,
+}))
 
 /** Picks a country from the list (flag filled in automatically), or "another country" typed by hand. */
 function CountryField({ method, onChange }) {
@@ -64,24 +69,17 @@ function MethodEditor({ method, first, last, invalid, onChange, onMove, onRemove
         <div className="row3">
           <CountryField method={method} onChange={onChange} />
         </div>
-        {input('title', 'طريقة التحويل', { className: 'wide', placeholder: 'مثلاً: بنك كويت ترك – حساب دولار', maxLength: 80 })}
-        <label className="wide">بيانات الحساب (كل معلومة بسطر، مثل IBAN: ...)
-          <textarea rows="4" value={method.details} onChange={set('details')} maxLength={1500} dir="auto" />
+        {input('title', 'اسم الحساب (يظهر كعنوان)', { placeholder: 'مثلاً: بنك كويت ترك – حساب دولار', maxLength: 80 })}
+        <label>نص الحساب كامل، بيظهر على الموقع زي ما هو (الإيموجي والسطور، و*نص بين نجمتين* بيطلع عريض)
+          <textarea rows="14" value={method.text} onChange={set('text')} maxLength={4000} dir="auto" placeholder="الصق هون تفاصيل الحساب والتعليمات زي ما بتبعتها على واتساب" />
         </label>
-        <div className="row3">
-          {input('cut', 'سعر القص', { placeholder: 'مثلاً 5٪', maxLength: 80 })}
-          {input('min', 'أقل مبلغ', { placeholder: '200 دولار', maxLength: 80 })}
-          {input('duration', 'مدة التشييك والتسليم', { placeholder: '24 ساعة', maxLength: 120 })}
-        </div>
-        <label className="wide">ملاحظات للزبون
-          <textarea rows="2" value={method.notes} onChange={set('notes')} maxLength={1500} />
-        </label>
+        {input('cut', 'سعر القص (اختياري)', { placeholder: 'مثلاً 5٪', maxLength: 80 })}
       </div>
     </div>
   )
 }
 
-const problemOf = (m) => (!m.country.trim() ? 'اختر الدولة' : !m.title.trim() ? 'اكتب طريقة التحويل' : null)
+const problemOf = (m) => (!m.country.trim() ? 'اختر الدولة' : !m.title.trim() ? 'اكتب اسم الحساب' : null)
 
 export default function TransfersEditor({ password, onLogout }) {
   const [saved, setSaved] = useState(null)
@@ -149,6 +147,13 @@ export default function TransfersEditor({ password, onLogout }) {
     setFocusId(m.id)
   }
 
+  const loadDefaults = () => {
+    if (!confirm('بدك تستبدل كل الحسابات هون بالنصوص الجاهزة؟ (سعر القص بيضل زي ما هو، وما بيتغير إشي على الموقع إلا لما تضغط حفظ)')) return
+    const cutById = Object.fromEntries(methods.map((m) => [m.id, m.cut]))
+    update(() => normalize(defaults.methods).map((m) => ({ ...m, cut: cutById[m.id] ?? '' })))
+    setFilter('')
+  }
+
   const save = async () => {
     const bad = methods.find(problemOf)
     if (bad) {
@@ -179,9 +184,14 @@ export default function TransfersEditor({ password, onLogout }) {
             <h1>حسابات التحويل</h1>
             <p>آخر حفظ: {saved?.updatedAt ? dateTimeFmt.format(new Date(saved.updatedAt)) : '—'} · ظاهر {visibleCount} من {methods.length}</p>
           </div>
-          <button type="button" className="button button-ghost-dark" onClick={add}>
-            <Plus size={17} /> إضافة حساب{filter && ` في ${filter}`}
-          </button>
+          <div className="admin-head-actions">
+            <button type="button" className="button button-outline-dark" onClick={loadDefaults}>
+              <RotateCcw size={16} /> تحميل النصوص الجاهزة
+            </button>
+            <button type="button" className="button button-ghost-dark" onClick={add}>
+              <Plus size={17} /> إضافة حساب{filter && ` في ${filter}`}
+            </button>
+          </div>
         </div>
 
         <div className="country-chips" role="group" aria-label="عرض حسب الدولة">
