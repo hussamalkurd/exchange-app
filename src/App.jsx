@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowLeft, ArrowUpDown, ArrowUpLeft, Banknote, Building2, Check, ChevronDown,
-  Clock3, Headphones, Landmark, Mail, Menu, Phone, ShieldCheck,
+  ArrowLeft, ArrowUpDown, ArrowUpLeft, Banknote, Check, ChevronDown,
+  Clock3, Headphones, Landmark, Mail, MapPin, Menu, Phone, ShieldCheck,
   CreditCard, X, Zap, Send, Globe2, HandCoins, MessageCircle, BriefcaseBusiness,
 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
@@ -43,6 +43,18 @@ const FAQS = [
   ['كم تستغرق الحوالة الدولية؟', 'تتباين مدة التنفيذ حسب الوجهة والبنوك الوسيطة. سنشاركك المدة التقديرية عند تقديم طلبك.'],
   ['هل أسعار الصرف محدثة مباشرة؟', 'السعر الرسمي للبنك المركزي يتحدّث تلقائياً، وأسعار الشراء والبيع لدينا يحدّثها فريقنا خلال اليوم. لتأكيد السعر النهائي لمعاملتك تواصل معنا.'],
 ]
+
+const CONTACT = {
+  email: 'dtop57017@gmail.com',
+  whatsapp: '972567000883',
+  phones: [
+    { tel: '+972567000883', label: '+972 56 700 0883' },
+    { tel: '+32468133331', label: '+32 468 13 33 31' },
+  ],
+  address: 'شارع الوحدة، غزة',
+  landmark: 'بجوار مطعم الجرجاوي القديم',
+  map: 'https://www.google.com/maps/search/?api=1&query=%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A9+%D8%BA%D8%B2%D8%A9',
+}
 
 const TICKER = ['نحو تجربة مالية أكثر وضوحاً', 'أسعار شفافة', 'خدمة موثوقة', 'حلول لك ولأعمالك', 'دفع إلكتروني آمن', 'تحويلات محلية ودولية', 'دعم شخصي في كل خطوة']
 
@@ -179,7 +191,7 @@ function RatesPanel({ manual, official }) {
         </tbody>
       </table>
       <p className="disclaimer">
-        السعر الرسمي هو السعر التمثيلي المنشور من بنك إسرائيل ويتحدّث تلقائياً، وسعرا الريال والدرهم محسوبان من ربطهما الرسمي بالدولار.
+        السعر الرسمي هو السعر التمثيلي المنشور من بنك إسرائيل ويتحدّث تلقائياً.
         أسعار الشراء والبيع هي أسعار الدولار توب{manual.demo ? ' (حالياً أرقام تجريبية)' : ''}، ويرجى التواصل لتأكيد السعر النهائي لمعاملتك.
       </p>
     </div>
@@ -381,19 +393,18 @@ export default function App() {
           <h2>نحن هنا لخدمتك</h2>
           <p>تواصل معنا اليوم، وسنساعدك في اختيار الخطوة المناسبة.</p>
           <div className="contact-list">
-            <a href="https://wa.me/00000000000"><span className="contact-icon"><MessageCircle /></span><span><small>واتساب</small><bdi dir="ltr">+00 000 000 000</bdi></span></a>
-            <a href="tel:+00000000000"><span className="contact-icon"><Phone /></span><span><small>الهاتف</small><bdi dir="ltr">+00 000 000 000</bdi></span></a>
-            <a href="mailto:info@example.com"><span className="contact-icon"><Mail /></span><span><small>البريد الإلكتروني</small><bdi>info@example.com</bdi></span></a>
-            <div><span className="contact-icon"><Building2 /></span><span><small>الفرع وساعات العمل</small>أضف عنوان الفرع وساعات العمل المعتمدة</span></div>
+            <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noreferrer"><span className="contact-icon"><MessageCircle /></span><span><small>واتساب</small><bdi dir="ltr">{CONTACT.phones[0].label}</bdi></span></a>
+            <div className="contact-phones"><span className="contact-icon"><Phone /></span><span><small>الهاتف</small>{CONTACT.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}><bdi dir="ltr">{p.label}</bdi></a>)}</span></div>
+            <a href={`mailto:${CONTACT.email}`}><span className="contact-icon"><Mail /></span><span><small>البريد الإلكتروني</small><bdi>{CONTACT.email}</bdi></span></a>
+            <a href={CONTACT.map} target="_blank" rel="noreferrer"><span className="contact-icon"><MapPin /></span><span><small>العنوان</small>{CONTACT.address}<span className="contact-sub">{CONTACT.landmark}</span></span></a>
           </div>
-          <small className="placeholder-note">بيانات التواصل أعلاه placeholders ويجب استبدالها ببيانات الشركة المعتمدة.</small>
         </div>
         <form className="contact-form" onSubmit={submit}>
           <h3>أرسل لنا رسالة</h3>
           <p className="form-sub">نرد عادةً خلال ساعات العمل.</p>
           <div className="form-grid">
             <label>الاسم<input name="name" required autoComplete="name" placeholder="الاسم الكامل" /></label>
-            <label>رقم الهاتف<input name="phone" required type="tel" autoComplete="tel" dir="ltr" placeholder="+00 000 000 000" /></label>
+            <label>رقم الهاتف<input name="phone" required type="tel" autoComplete="tel" dir="ltr" placeholder="+972 5X XXX XXXX" /></label>
           </div>
           <label>البريد الإلكتروني<input name="email" required type="email" autoComplete="email" dir="ltr" placeholder="name@example.com" /></label>
           <label>كيف يمكننا مساعدتك؟<textarea name="message" required rows="4" placeholder="اكتب رسالتك هنا" /></label>
@@ -411,11 +422,11 @@ export default function App() {
         </div>
         <nav aria-label="روابط سريعة"><h4>روابط سريعة</h4>{NAV.slice(0, 4).map(([t, h]) => <a href={h} key={h}>{t}</a>)}</nav>
         <div><h4>الخدمات</h4><a href="#services">صرف العملات</a><a href="#services">التحويلات المالية</a><a href="#services">خدمات الشركات</a><a href="#services">الدفع الإلكتروني</a></div>
-        <div><h4>تواصل معنا</h4><a href="tel:+00000000000"><bdi dir="ltr">+00 000 000 000</bdi></a><a href="mailto:info@example.com">info@example.com</a></div>
+        <div><h4>تواصل معنا</h4>{CONTACT.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}><bdi dir="ltr">{p.label}</bdi></a>)}<a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><a href={CONTACT.map} target="_blank" rel="noreferrer">{CONTACT.address}</a></div>
       </div>
       <div className="container copyright">© {year} شركة الدولار توب للصرافة والدفع الإلكتروني. جميع الحقوق محفوظة.</div>
     </footer>
 
-    <a className="whatsapp" href="https://wa.me/00000000000" aria-label="تواصل عبر واتساب"><MessageCircle /></a>
+    <a className="whatsapp" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noreferrer" aria-label="تواصل عبر واتساب"><MessageCircle /></a>
   </>
 }

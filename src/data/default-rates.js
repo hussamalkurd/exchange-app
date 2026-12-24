@@ -20,11 +20,6 @@ export default {
         "sell": 3.59
       },
       {
-        "code": "GBP",
-        "buy": 4.23,
-        "sell": 4.29
-      },
-      {
         "code": "EGP",
         "buy": 0.061,
         "sell": 0.063
@@ -67,11 +62,6 @@ export default {
         "code": "JOD",
         "buy": 75.6,
         "sell": 76.5
-      },
-      {
-        "code": "SAR",
-        "buy": 14.25,
-        "sell": 14.5
       }
     ],
     "USD": [
