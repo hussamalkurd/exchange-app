@@ -318,7 +318,7 @@ export default function App() {
           <div className="rates-copy">
             <Eyebrow light>أسعار بشفافية</Eyebrow>
             <h2>أسعار العملات<br /><em>بكل وضوح.</em></h2>
-            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا، بالشيكل والدينار والجنيه المصري والدولار.</p>
+            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا، بالشيكل والدينار والجنيه المصري والدولار واليورو.</p>
             <a href="#contact" className="outline-button">تواصل لتأكيد السعر <ArrowLeft size={17} /></a>
           </div>
           <RatesPanel manual={manual} official={official} />

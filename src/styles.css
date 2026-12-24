@@ -691,3 +691,6 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
 .admin-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .button-outline-dark { min-height: 40px; padding: 8px 14px; background: #fff; color: var(--ink); border-color: var(--line); box-shadow: none; }
 .button-outline-dark:hover { border-color: var(--gold); background: #fff; box-shadow: none; }
+@media (max-width: 560px) {
+  .base-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

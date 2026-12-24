@@ -86,5 +86,11 @@ export default {
         "sell": 0.01865
       }
     ]
+    ,"EUR": [
+      { "code": "ILS", "buy": 0.281, "sell": 0.285 },
+      { "code": "USD", "buy": 0.931, "sell": 0.939 },
+      { "code": "JOD", "buy": 1.311, "sell": 1.325 },
+      { "code": "EGP", "buy": 0.01725, "sell": 0.01745 }
+    ]
   }
 }

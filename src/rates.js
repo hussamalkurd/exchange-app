@@ -7,10 +7,10 @@ export const CURRENCIES = {
   USD: { flag: '🇺🇸', name: 'الدولار الأمريكي', tab: 'الدولار' },
   JOD: { flag: '🇯🇴', name: 'الدينار الأردني', tab: 'الدينار' },
   EGP: { flag: '🇪🇬', name: 'الجنيه المصري', tab: 'الجنيه المصري' },
-  EUR: { flag: '🇪🇺', name: 'اليورو' },
+  EUR: { flag: '🇪🇺', name: 'اليورو', tab: 'اليورو' },
 }
 export const CODES = Object.keys(CURRENCIES)
-export const BASES = ['ILS', 'JOD', 'EGP', 'USD']
+export const BASES = ['ILS', 'JOD', 'EGP', 'USD', 'EUR']
 
 /**
  * Company buy/sell quote for 1 `code` priced in `base`, or undefined.
