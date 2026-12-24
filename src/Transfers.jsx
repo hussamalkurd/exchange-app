@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Check, Clock3, Copy, MessageCircle, Percent, Wallet } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, Check, Copy, MessageCircle, Percent } from 'lucide-react'
 import defaults from './data/default-transfers.js'
+import { COPYABLE, textOf } from './data/transfer-text.js'
 
 const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })
 
@@ -17,50 +18,58 @@ function useTransfers() {
   return data
 }
 
-/** "IBAN: TR58 0020 …" -> { label: 'IBAN', value: 'TR58 0020 …' }; a line without a label is all value. */
-function splitLine(line) {
-  const m = line.match(/^([^:\d]{1,30}):\s*(.+)$/)
-  return m ? { label: m[1].trim(), value: m[2].trim() } : { label: '', value: line }
-}
-
-function DetailLine({ line }) {
-  const { label, value } = splitLine(line)
+function CopyButton({ value }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(value)
+      await navigator.clipboard.writeText(value.replace(/\s+/g, value.includes('://') ? '' : ' ').trim())
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch { /* clipboard blocked: the text is still selectable */ }
   }
   return (
-    <li>
-      <span className="detail-text">
-        {label && <small>{label}</small>}
-        <bdi dir="auto">{value}</bdi>
-      </span>
-      <button type="button" onClick={copy} aria-label={`نسخ ${value}`} title="نسخ">
-        {copied ? <Check size={15} /> : <Copy size={15} />}
-      </button>
-    </li>
+    <button type="button" className="copy-chip" onClick={copy} aria-label={`نسخ ${value}`} title="نسخ">
+      {copied ? <Check size={14} /> : <Copy size={14} />}
+    </button>
+  )
+}
+
+/** WhatsApp formatting: *bold*, `code`, ```code```. */
+function Inline({ text }) {
+  return text.split(/(\*[^*\n]+\*|`{1,3}[^`\n]+`{1,3})/).map((part, i) => {
+    if (/^\*[^*]+\*$/.test(part)) return <strong key={i}>{part.slice(1, -1)}</strong>
+    if (/^`+[^`]+`+$/.test(part)) return <code key={i} dir="ltr">{part.replace(/^`+|`+$/g, '')}</code>
+    return <Fragment key={i}>{part}</Fragment>
+  })
+}
+
+function FormattedText({ text }) {
+  return (
+    <div className="wa-text">
+      {text.split('\n').map((line, i) => {
+        if (!line.trim()) return <div key={i} className="wa-gap" />
+        const plain = line.replace(/[*`]/g, '')
+        const copy = plain.match(COPYABLE)?.[0]
+        return (
+          <p key={i} dir="auto">
+            <Inline text={line} />
+            {copy && <CopyButton value={copy} />}
+          </p>
+        )
+      })}
+    </div>
   )
 }
 
 function MethodCard({ method, whatsapp }) {
-  const lines = method.details.split('\n').map((l) => l.trim()).filter(Boolean)
   const message = `مرحباً، حوّلت عبر ${method.title} (${method.country}).\nاسم المرسل: \nالمبلغ: \nمرفق صورة الإشعار.`
   return (
     <article className="transfer-card">
       <header>
-        <h3>{method.title}</h3>
+        <h3><span aria-hidden="true">{method.flag}</span> {method.title}</h3>
+        {method.cut && <span className="cut-badge"><Percent size={14} aria-hidden="true" /> سعر القص: <b>{method.cut}</b></span>}
       </header>
-      {lines.length > 0 && <ul className="transfer-details">{lines.map((l, i) => <DetailLine key={i} line={l} />)}</ul>}
-      <dl className="transfer-meta">
-        {method.cut && <div className="cut"><dt><Percent size={15} aria-hidden="true" /> سعر القص</dt><dd>{method.cut}</dd></div>}
-        {method.min && <div><dt><Wallet size={15} aria-hidden="true" /> أقل مبلغ</dt><dd>{method.min}</dd></div>}
-        {method.duration && <div><dt><Clock3 size={15} aria-hidden="true" /> التشييك والتسليم</dt><dd>{method.duration}</dd></div>}
-      </dl>
-      {method.notes && <p className="transfer-notes">{method.notes}</p>}
+      <FormattedText text={textOf(method)} />
       <a className="button button-block transfer-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
         <MessageCircle size={17} /> أرسل الإشعار عبر واتساب
       </a>

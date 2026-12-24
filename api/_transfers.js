@@ -6,7 +6,7 @@ import { authorize, loadDoc, saveDoc } from './_store.js'
 
 const KEY = 'dollar-top:transfer-accounts'
 const MAX_METHODS = 80
-const LIMITS = { country: 40, flag: 16, title: 80, details: 1500, min: 80, duration: 120, cut: 80, notes: 1500 }
+const LIMITS = { country: 40, flag: 16, title: 80, text: 4000, details: 1500, min: 80, duration: 120, cut: 80, notes: 1500 }
 
 export const loadTransfers = () => loadDoc(KEY, defaults)
 
@@ -20,7 +20,7 @@ export function validateTransfers(input) {
     if (!m || typeof m !== 'object') return { error: `الحساب رقم ${i + 1} غير صالح` }
     const clean = {}
     for (const [field, max] of Object.entries(LIMITS)) {
-      const value = String(m[field] ?? '').replace(/\r\n/g, '\n').trim()
+      const value = String(m[field] ?? '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
       if (value.length > max) return { error: `الحساب رقم ${i + 1}: النص طويل جداً (${field})` }
       clean[field] = value
     }
