@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import defaultManual from './data/default-rates.js'
+import { quoteProblem } from './data/rate-rules.js'
 
 export const CURRENCIES = {
   ILS: { flag: '🇮🇱', name: 'الشيكل', tab: 'الشيكل' },
@@ -11,9 +12,13 @@ export const CURRENCIES = {
 export const CODES = Object.keys(CURRENCIES)
 export const BASES = ['ILS', 'JOD', 'EGP', 'USD']
 
-/** Company buy/sell quote for 1 `code` priced in `base`, or undefined. */
-export function manualQuote(manual, base, code) {
-  return manual?.bases?.[base]?.find((r) => r.code === code)
+/**
+ * Company buy/sell quote for 1 `code` priced in `base`, or undefined.
+ * Quotes that break the sanity rules (e.g. a typo like 325 instead of 3.25) are hidden from customers.
+ */
+export function manualQuote(manual, base, code, official) {
+  const q = manual?.bases?.[base]?.find((r) => r.code === code)
+  return q && !quoteProblem(q.buy, q.sell, officialRate(official, base, code)) ? q : undefined
 }
 
 /** Official cross rate: price of 1 `code` in `base`, or undefined if unknown. */
@@ -30,9 +35,9 @@ export function officialRate(official, base, code) {
  */
 export function convert(manual, official, amount, from, to) {
   if (from === to) return { value: amount, rate: 1, source: 'same' }
-  const weBuy = manualQuote(manual, to, from)
+  const weBuy = manualQuote(manual, to, from, official)
   if (weBuy) return { value: amount * weBuy.buy, rate: weBuy.buy, source: 'manual' }
-  const weSell = manualQuote(manual, from, to)
+  const weSell = manualQuote(manual, from, to, official)
   if (weSell) return { value: amount / weSell.sell, rate: 1 / weSell.sell, source: 'manual' }
   const rate = officialRate(official, to, from)
   if (rate) return { value: amount * rate, rate, source: 'official' }
