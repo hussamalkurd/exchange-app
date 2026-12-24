@@ -1,32 +1,70 @@
-import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowDown, ArrowUp, Check, Plus, Save, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, Plus, Save, Trash2 } from 'lucide-react'
 import { api } from './adminApi'
+import { COUNTRIES, FLAG_OF } from './data/countries.js'
 
 const PATH = '/api/transfers'
 const FIELDS = ['country', 'flag', 'title', 'details', 'min', 'duration', 'cut', 'notes']
+const OTHER = '__other'
 const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
-const blank = () => ({ id: `m${Date.now().toString(36)}`, country: '', flag: '', title: '', details: '', min: '', duration: '', cut: '', notes: '', active: true })
+const blank = (country = '') => ({
+  id: `m${Date.now().toString(36)}`, country, flag: FLAG_OF[country] ?? '',
+  title: '', details: '', min: '', duration: '', cut: '', notes: '', active: true,
+})
 const normalize = (methods) => methods.map((m) => ({ ...blank(), ...Object.fromEntries(FIELDS.map((f) => [f, m[f] ?? ''])), id: m.id, active: m.active !== false }))
 
-function MethodEditor({ method, index, count, onChange, onMove, onRemove }) {
+/** Picks a country from the list (flag filled in automatically), or "another country" typed by hand. */
+function CountryField({ method, onChange }) {
+  const known = method.country in FLAG_OF
+  const [other, setOther] = useState(Boolean(method.country) && !known)
+  const value = other ? OTHER : known ? method.country : ''
+
+  const pick = (e) => {
+    const v = e.target.value
+    if (v === OTHER) { setOther(true); onChange({ ...method, country: '', flag: '' }); return }
+    setOther(false)
+    onChange({ ...method, country: v, flag: FLAG_OF[v] ?? '' })
+  }
+
+  return <>
+    <label>الدولة
+      <span className="select-wrap">
+        <select value={value} onChange={pick} className={value ? '' : 'empty'}>
+          <option value="" disabled>اختر الدولة…</option>
+          {COUNTRIES.map(([name, flag]) => <option key={name} value={name}>{flag} {name}</option>)}
+          <option value={OTHER}>دولة أخرى…</option>
+        </select>
+        <ChevronDown size={16} aria-hidden="true" />
+      </span>
+    </label>
+    {other && <>
+      <label>اسم الدولة<input value={method.country} onChange={(e) => onChange({ ...method, country: e.target.value })} maxLength={40} placeholder="اكتب اسم الدولة" autoFocus /></label>
+      <label>العلم (اختياري)<input value={method.flag} onChange={(e) => onChange({ ...method, flag: e.target.value })} maxLength={16} placeholder="🏳️" /></label>
+    </>}
+  </>
+}
+
+function MethodEditor({ method, first, last, invalid, onChange, onMove, onRemove }) {
   const set = (field) => (e) => onChange({ ...method, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const input = (field, label, props) => <label>{label}<input value={method[field]} onChange={set(field)} {...props} /></label>
   return (
-    <div className={`method-editor ${method.active ? '' : 'inactive'}`}>
+    <div id={`method-${method.id}`} className={`method-editor ${method.active ? '' : 'inactive'} ${invalid ? 'invalid' : ''}`}>
       <div className="method-editor-head">
         <b>{method.flag} {method.country || 'حساب جديد'}{method.title && ` – ${method.title}`}</b>
         <div className="method-actions">
           <label><input type="checkbox" checked={method.active} onChange={set('active')} /> ظاهر على الموقع</label>
-          <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="تحريك لفوق"><ArrowUp size={15} /></button>
-          <button type="button" onClick={() => onMove(1)} disabled={index === count - 1} aria-label="تحريك لتحت"><ArrowDown size={15} /></button>
+          <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label="تحريك لفوق"><ArrowUp size={15} /></button>
+          <button type="button" onClick={() => onMove(1)} disabled={last} aria-label="تحريك لتحت"><ArrowDown size={15} /></button>
           <button type="button" className="danger" onClick={onRemove}><Trash2 size={15} /> حذف</button>
         </div>
       </div>
+      {invalid && <p className="admin-cell-note error">{invalid}</p>}
       <div className="method-fields">
-        {input('flag', 'العلم', { placeholder: '🇹🇷', maxLength: 16 })}
-        {input('country', 'الدولة', { placeholder: 'تركيا', maxLength: 40 })}
-        {input('title', 'طريقة التحويل', { placeholder: 'بنك كويت ترك – حساب دولار', maxLength: 80 })}
+        <div className="row3">
+          <CountryField method={method} onChange={onChange} />
+        </div>
+        {input('title', 'طريقة التحويل', { className: 'wide', placeholder: 'مثلاً: بنك كويت ترك – حساب دولار', maxLength: 80 })}
         <label className="wide">بيانات الحساب (كل معلومة بسطر، مثل IBAN: ...)
           <textarea rows="4" value={method.details} onChange={set('details')} maxLength={1500} dir="auto" />
         </label>
@@ -43,10 +81,16 @@ function MethodEditor({ method, index, count, onChange, onMove, onRemove }) {
   )
 }
 
+const problemOf = (m) => (!m.country.trim() ? 'اختر الدولة' : !m.title.trim() ? 'اكتب طريقة التحويل' : null)
+
 export default function TransfersEditor({ password, onLogout }) {
   const [saved, setSaved] = useState(null)
   const [methods, setMethods] = useState(null)
+  const [filter, setFilter] = useState('')
   const [status, setStatus] = useState({ type: 'idle' })
+  const [showErrors, setShowErrors] = useState(false)
+  const focusId = useRef(null)
+  const setFocusId = (id) => { focusId.current = id }
 
   useEffect(() => {
     api('GET', null, null, PATH)
@@ -63,27 +107,61 @@ export default function TransfersEditor({ password, onLogout }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
+  // After adding (or failing to save), bring the account into view and focus its first field.
+  useEffect(() => {
+    if (!focusId.current) return
+    const el = document.getElementById(`method-${focusId.current}`)
+    focusId.current = null
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el?.querySelector('select, input:not([type=checkbox])')?.focus({ preventScroll: true })
+  })
+
   if (!methods) return <div className="admin-loading">{status.type === 'error' ? status.text : 'جارٍ تحميل الحسابات…'}</div>
 
+  const countries = [...new Map(methods.filter((m) => m.country).map((m) => [m.country, m.flag])).entries()]
+  const shown = methods.filter((m) => !filter || m.country === filter)
+
   const update = (fn) => { setStatus({ type: 'idle' }); setMethods(fn) }
-  const change = (i, m) => update((list) => list.map((x, j) => (j === i ? m : x)))
-  const move = (i, dir) => update((list) => {
+  const change = (id, next) => update((list) => list.map((x) => (x.id === id ? next : x)))
+  const move = (id, dir) => update((list) => {
+    // Swap with the neighbour that is visible in the current filter.
+    const visible = list.filter((m) => !filter || m.country === filter)
+    const pos = visible.findIndex((m) => m.id === id)
+    const other = visible[pos + dir]
+    if (!other) return list
+    const a = list.findIndex((m) => m.id === id)
+    const b = list.findIndex((m) => m.id === other.id)
     const next = [...list]
-    ;[next[i], next[i + dir]] = [next[i + dir], next[i]]
+    ;[next[a], next[b]] = [next[b], next[a]]
     return next
   })
-  const remove = (i) => {
-    if (!confirm(`حذف "${methods[i].title || 'هذا الحساب'}"؟`)) return
-    update((list) => list.filter((_, j) => j !== i))
+  const remove = (m) => {
+    if (!confirm(`حذف "${m.title || 'هذا الحساب'}"؟`)) return
+    update((list) => list.filter((x) => x.id !== m.id))
+  }
+  const add = () => {
+    const m = blank(filter)
+    update((list) => {
+      // Put it right after the last account of the same country, so countries stay together.
+      const lastSame = filter ? list.findLastIndex((x) => x.country === filter) : -1
+      return lastSame === -1 ? [...list, m] : [...list.slice(0, lastSame + 1), m, ...list.slice(lastSame + 1)]
+    })
+    setFocusId(m.id)
   }
 
   const save = async () => {
-    const bad = methods.findIndex((m) => !m.country.trim() || !m.title.trim())
-    if (bad !== -1) { setStatus({ type: 'error', text: `الحساب رقم ${bad + 1}: اكتب الدولة وطريقة التحويل` }); return }
+    const bad = methods.find(problemOf)
+    if (bad) {
+      setShowErrors(true)
+      if (filter && bad.country !== filter) setFilter('')
+      setFocusId(bad.id)
+      setStatus({ type: 'error', text: `في حساب ناقص: ${problemOf(bad)}` })
+      return
+    }
     setStatus({ type: 'saving' })
     try {
       const d = await api('PUT', password, { methods }, PATH)
-      setSaved(d); setMethods(normalize(d.methods))
+      setSaved(d); setMethods(normalize(d.methods)); setShowErrors(false)
       setStatus({ type: 'success', text: 'تم حفظ الحسابات، وبتظهر على الموقع خلال ثواني.' })
     } catch (err) {
       if (/كلمة السر/.test(err.message)) onLogout()
@@ -91,7 +169,7 @@ export default function TransfersEditor({ password, onLogout }) {
     }
   }
 
-  const visible = methods.filter((m) => m.active).length
+  const visibleCount = methods.filter((m) => m.active).length
 
   return (
     <div className="admin-body container">
@@ -99,23 +177,40 @@ export default function TransfersEditor({ password, onLogout }) {
         <div className="admin-card-head">
           <div>
             <h1>حسابات التحويل</h1>
-            <p>آخر حفظ: {saved?.updatedAt ? dateTimeFmt.format(new Date(saved.updatedAt)) : '—'} · ظاهر {visible} من {methods.length}</p>
+            <p>آخر حفظ: {saved?.updatedAt ? dateTimeFmt.format(new Date(saved.updatedAt)) : '—'} · ظاهر {visibleCount} من {methods.length}</p>
           </div>
+          <button type="button" className="button button-ghost-dark" onClick={add}>
+            <Plus size={17} /> إضافة حساب{filter && ` في ${filter}`}
+          </button>
         </div>
-        <p className="admin-hint">
-          عدّل الحساب أو بدّله واضغط حفظ. الحساب اللي مش ظاهر بضل محفوظ هون بس ما بيطلع للزبائن.
-          الحسابات بتظهر على الموقع بنفس هالترتيب.
-        </p>
-        <div className="method-list">
-          {methods.map((m, i) => (
-            <MethodEditor
-              key={m.id} method={m} index={i} count={methods.length}
-              onChange={(next) => change(i, next)} onMove={(dir) => move(i, dir)} onRemove={() => remove(i)}
-            />
+
+        <div className="country-chips" role="group" aria-label="عرض حسب الدولة">
+          <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>الكل <small>({methods.length})</small></button>
+          {countries.map(([name, flag]) => (
+            <button type="button" key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>
+              <span aria-hidden="true">{flag}</span> {name} <small>({methods.filter((m) => m.country === name).length})</small>
+            </button>
           ))}
         </div>
-        <button type="button" className="button button-ghost-dark admin-add" onClick={() => update((list) => [...list, blank()])}>
-          <Plus size={17} /> إضافة حساب
+
+        <p className="admin-hint">
+          اختر دولة من فوق لتشوف حساباتها بس، و"إضافة حساب" بتضيف حساب جديد بنفس الدولة.
+          الحساب اللي مش ظاهر بضل محفوظ هون بس ما بيطلع للزبائن.
+        </p>
+
+        <div className="method-list">
+          {shown.map((m, i) => (
+            <MethodEditor
+              key={m.id} method={m} first={i === 0} last={i === shown.length - 1}
+              invalid={showErrors && problemOf(m)}
+              onChange={(next) => change(m.id, next)} onMove={(dir) => move(m.id, dir)} onRemove={() => remove(m)}
+            />
+          ))}
+          {!shown.length && <p className="admin-hint">ما في حسابات هون.</p>}
+        </div>
+
+        <button type="button" className="button button-ghost-dark admin-add" onClick={add}>
+          <Plus size={17} /> إضافة حساب{filter && ` في ${filter}`}
         </button>
       </div>
 
