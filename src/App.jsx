@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft, ArrowUpDown, ArrowUpLeft, Banknote, Check, ChevronDown,
-  Clock3, Headphones, Landmark, Mail, MapPin, Menu, Phone, ShieldCheck,
+  Clock3, Headphones, Landmark, Mail, MapPin, Menu, ShieldCheck,
   CreditCard, X, Zap, Send, Globe2, HandCoins, MessageCircle, BriefcaseBusiness,
 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
@@ -50,8 +50,8 @@ const CONTACT = {
   email: 'dtop57017@gmail.com',
   whatsapp: '972567000883',
   phones: [
-    { tel: '+972567000883', label: '+972 56 700 0883' },
-    { tel: '+32468133331', label: '+32 468 13 33 31' },
+    { wa: '972567000883', label: '+972 56 700 0883' },
+    { wa: '32468133331', label: '+32 468 13 33 31' },
   ],
   address: 'شارع الوحدة، غزة',
   landmark: 'بجوار مطعم الجرجاوي القديم',
@@ -410,8 +410,7 @@ export default function App() {
           <h2>نحن هنا لخدمتك</h2>
           <p>تواصل معنا اليوم، وسنساعدك في اختيار الخطوة المناسبة.</p>
           <div className="contact-list">
-            <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noreferrer"><span className="contact-icon"><MessageCircle /></span><span><small>واتساب</small><bdi dir="ltr">{CONTACT.phones[0].label}</bdi></span></a>
-            <div className="contact-phones"><span className="contact-icon"><Phone /></span><span><small>الهاتف</small>{CONTACT.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}><bdi dir="ltr">{p.label}</bdi></a>)}</span></div>
+            <div className="contact-phones"><span className="contact-icon"><MessageCircle /></span><span><small>واتساب</small>{CONTACT.phones.map((p) => <a key={p.wa} href={`https://wa.me/${p.wa}`} target="_blank" rel="noreferrer"><bdi dir="ltr">{p.label}</bdi></a>)}</span></div>
             <a href={`mailto:${CONTACT.email}`}><span className="contact-icon"><Mail /></span><span><small>البريد الإلكتروني</small><bdi>{CONTACT.email}</bdi></span></a>
             <a href={CONTACT.map} target="_blank" rel="noreferrer"><span className="contact-icon"><MapPin /></span><span><small>العنوان</small>{CONTACT.address}<span className="contact-sub">{CONTACT.landmark}</span></span></a>
           </div>
@@ -439,7 +438,7 @@ export default function App() {
         </div>
         <nav aria-label="روابط سريعة"><h4>روابط سريعة</h4>{NAV.slice(0, 5).map(([t, h]) => <a href={h} key={h}>{t}</a>)}</nav>
         <div><h4>الخدمات</h4><a href="#services">صرف العملات</a><a href="#services">التحويلات المالية</a><a href="#services">خدمات الشركات</a><a href="#services">الدفع الإلكتروني</a></div>
-        <div><h4>تواصل معنا</h4>{CONTACT.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}><bdi dir="ltr">{p.label}</bdi></a>)}<a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><a href={CONTACT.map} target="_blank" rel="noreferrer">{CONTACT.address}</a></div>
+        <div><h4>تواصل معنا</h4>{CONTACT.phones.map((p) => <a key={p.wa} href={`https://wa.me/${p.wa}`} target="_blank" rel="noreferrer"><bdi dir="ltr">{p.label}</bdi></a>)}<a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><a href={CONTACT.map} target="_blank" rel="noreferrer">{CONTACT.address}</a></div>
       </div>
       <div className="container copyright">© {year} شركة الدولار توب للصرافة والدفع الإلكتروني. جميع الحقوق محفوظة.</div>
     </footer>
