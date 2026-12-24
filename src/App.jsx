@@ -262,7 +262,7 @@ export default function App() {
         <div className="hero-bg" aria-hidden="true" />
         <div className="container hero-grid">
           <div className="hero-copy">
-            <Eyebrow light>للصرافة والدفع الإلكتروني</Eyebrow>
+            <Eyebrow light>شركة الدولار توب للصرافة والدفع الإلكتروني</Eyebrow>
             <h1>حوّل أموالك بثقة،<br /><em>وبأفضل تجربة.</em></h1>
             <p className="hero-text">صرافة وتحويل أموال ودفع إلكتروني بخدمة تجمع بين السرعة والأمان والشفافية.</p>
             <div className="hero-actions">
