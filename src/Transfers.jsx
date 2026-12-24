@@ -52,7 +52,6 @@ function MethodCard({ method, whatsapp }) {
   return (
     <article className="transfer-card">
       <header>
-        <span className="transfer-country"><span aria-hidden="true">{method.flag}</span> {method.country}</span>
         <h3>{method.title}</h3>
       </header>
       {lines.length > 0 && <ul className="transfer-details">{lines.map((l, i) => <DetailLine key={i} line={l} />)}</ul>}
@@ -73,10 +72,10 @@ export default function Transfers({ whatsapp, Eyebrow }) {
   const data = useTransfers()
   const methods = useMemo(() => data.methods.filter((m) => m.active !== false), [data])
   const countries = useMemo(() => [...new Map(methods.map((m) => [m.country, m.flag])).entries()], [methods])
-  const [picked, setPicked] = useState(null) // null = first country, '' = all
-  const country = picked ?? countries[0]?.[0] ?? ''
-  const setCountry = setPicked
-  const shown = methods.filter((m) => !country || m.country === country)
+  const [country, setCountry] = useState('') // '' = all countries
+  const groups = countries
+    .filter(([name]) => !country || name === country)
+    .map(([name, flag]) => ({ name, flag, items: methods.filter((m) => m.country === name) }))
 
   if (!methods.length) return null
 
@@ -104,9 +103,14 @@ export default function Transfers({ whatsapp, Eyebrow }) {
         ))}
       </div>
 
-      <div className="transfer-grid">
-        {shown.map((m) => <MethodCard key={m.id} method={m} whatsapp={whatsapp} />)}
-      </div>
+      {groups.map((g) => (
+        <div className="transfer-group" key={g.name}>
+          <h3 className="transfer-group-title"><span aria-hidden="true">{g.flag}</span> {g.name} <small>({g.items.length})</small></h3>
+          <div className="transfer-grid">
+            {g.items.map((m) => <MethodCard key={m.id} method={m} whatsapp={whatsapp} />)}
+          </div>
+        </div>
+      ))}
     </section>
   )
 }

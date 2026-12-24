@@ -603,7 +603,7 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
   display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px;
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
 }
-.transfer-card header h3 { margin-top: 4px; font-size: 18px; line-height: 1.5; }
+.transfer-card header h3 { font-size: 18px; line-height: 1.5; }
 .transfer-country { color: var(--gold-text); font-size: 13.5px; font-weight: 700; }
 .transfer-details { display: grid; gap: 6px; margin: 0; padding: 10px; list-style: none; background: var(--pale); border-radius: var(--radius-sm); }
 .transfer-details li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 14.5px; font-weight: 600; }
@@ -670,3 +670,6 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
 .select-wrap svg { position: absolute; inset-inline-end: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .method-editor.invalid { border-color: #d9534f; box-shadow: 0 0 0 3px #d9534f22; }
 .method-editor > .admin-cell-note { margin: -4px 0 10px; }
+.transfer-group + .transfer-group { margin-top: 40px; }
+.transfer-group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 22px; }
+.transfer-group-title small { color: var(--muted); font-size: 15px; font-weight: 500; }
