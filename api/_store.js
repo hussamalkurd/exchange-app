@@ -17,7 +17,7 @@ const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
 export const hasStorage = Boolean(REDIS_URL && REDIS_TOKEN)
 
-let memory = null // local dev only
+const memory = new Map() // local dev only
 
 async function redis(...command) {
   const res = await fetch(REDIS_URL, {
@@ -31,16 +31,20 @@ async function redis(...command) {
   return data.result
 }
 
-export async function loadRates() {
-  if (!hasStorage) return memory ?? defaults
-  const raw = await redis('GET', KEY)
-  return raw ? JSON.parse(raw) : defaults
+/** Reads a JSON document from Redis (or memory in dev), falling back to `fallback`. */
+export async function loadDoc(key, fallback) {
+  if (!hasStorage) return memory.get(key) ?? fallback
+  const raw = await redis('GET', key)
+  return raw ? JSON.parse(raw) : fallback
 }
 
-export async function saveRates(rates) {
-  if (!hasStorage) { memory = rates; return }
-  await redis('SET', KEY, JSON.stringify(rates))
+export async function saveDoc(key, value) {
+  if (!hasStorage) { memory.set(key, value); return }
+  await redis('SET', key, JSON.stringify(value))
 }
+
+export const loadRates = () => loadDoc(KEY, defaults)
+export const saveRates = (rates) => saveDoc(KEY, rates)
 
 /** Returns { rates } with a clean copy, or { error } describing the first problem (in Arabic). */
 export function validateRates(input) {
@@ -86,6 +90,21 @@ export function clientIp(headers) {
   return String(headers['x-forwarded-for'] || '').split(',')[0].trim() || headers['x-real-ip'] || ''
 }
 
+/**
+ * Checks the admin password for a write request. Returns an error response to send,
+ * a success response for `{ checkOnly: true }`, or null when the write may go ahead.
+ */
+export async function authorize(headers, body) {
+  const password = String(headers.authorization || '').replace(/^Bearer\s+/i, '')
+  const auth = await checkPassword(password, clientIp(headers))
+  if (auth === 'unset') return { status: 503, json: { error: 'لم يتم ضبط كلمة سر لوحة التحكم (ADMIN_PASSWORD) على Vercel' } }
+  if (auth === 'locked') return { status: 429, json: { error: 'محاولات كثيرة خاطئة. حاول بعد ربع ساعة' } }
+  if (auth !== 'ok') return { status: 401, json: { error: 'كلمة السر غير صحيحة' } }
+  if (body?.checkOnly) return { status: 200, json: { ok: true, storage: hasStorage } }
+  if (!hasStorage && process.env.VERCEL) return { status: 503, json: { error: 'قاعدة البيانات غير مربوطة بالمشروع على Vercel' } }
+  return null
+}
+
 /** Framework-neutral handler for /api/rates (GET to read, PUT to save). */
 export async function handleRatesRequest({ method, headers, body }) {
   if (method === 'GET') {
@@ -94,13 +113,8 @@ export async function handleRatesRequest({ method, headers, body }) {
   }
   if (method !== 'PUT') return { status: 405, json: { error: 'Method not allowed' } }
 
-  const password = String(headers.authorization || '').replace(/^Bearer\s+/i, '')
-  const auth = await checkPassword(password, clientIp(headers))
-  if (auth === 'unset') return { status: 503, json: { error: 'لم يتم ضبط كلمة سر لوحة التحكم (ADMIN_PASSWORD) على Vercel' } }
-  if (auth === 'locked') return { status: 429, json: { error: 'محاولات كثيرة خاطئة. حاول بعد ربع ساعة' } }
-  if (auth !== 'ok') return { status: 401, json: { error: 'كلمة السر غير صحيحة' } }
-  if (body?.checkOnly) return { status: 200, json: { ok: true, storage: hasStorage } }
-  if (!hasStorage && process.env.VERCEL) return { status: 503, json: { error: 'قاعدة البيانات غير مربوطة بالمشروع على Vercel' } }
+  const denied = await authorize(headers, body)
+  if (denied) return denied
 
   const { rates, error } = validateRates(body)
   if (error) return { status: 400, json: { error } }

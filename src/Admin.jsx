@@ -3,21 +3,11 @@ import { AlertTriangle, ArrowUpLeft, Check, Lock, LogOut, Save, Wand2 } from 'lu
 import logoMark from './assets/logo-mark.png'
 import { BASES, CODES, CURRENCIES, formatRate, officialRate, useOfficialRates } from './rates'
 import { quoteProblem } from './data/rate-rules.js'
+import TransfersEditor from './AdminTransfers'
+import { api } from './adminApi'
 
 const SESSION_KEY = 'dollar-top-admin'
 const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
-
-async function api(method, password, body) {
-  const res = await fetch(`/api/rates${method === 'GET' ? `?fresh=${Date.now()}` : ''}`, {
-    method,
-    cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', ...(password && { Authorization: `Bearer ${password}` }) },
-    body: body && JSON.stringify(body),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `خطأ ${res.status}`)
-  return data
-}
 
 /** Saved rates -> editable form: { demo, bases: { ILS: { USD: { buy: '3.31', sell: '3.35' } } } } */
 function toDraft(rates) {
@@ -98,7 +88,7 @@ function Login({ onLogin }) {
   )
 }
 
-function Editor({ password, onLogout }) {
+function RatesEditor({ password, onLogout }) {
   const official = useOfficialRates()
   const [saved, setSaved] = useState(null)
   const [draft, setDraft] = useState(null)
@@ -240,6 +230,21 @@ function Editor({ password, onLogout }) {
       </div>
     </div>
   )
+}
+
+const SECTIONS = [['rates', 'الأسعار'], ['transfers', 'حسابات التحويل']]
+
+function Editor({ password, onLogout }) {
+  const [section, setSection] = useState(() => (location.hash === '#transfers' ? 'transfers' : 'rates'))
+  const pick = (key) => { setSection(key); history.replaceState(null, '', key === 'rates' ? location.pathname : `#${key}`) }
+  return <>
+    <div className="container admin-sections-wrap">
+      <div className="admin-sections" role="group" aria-label="القسم">
+        {SECTIONS.map(([key, label]) => <button key={key} type="button" aria-pressed={section === key} onClick={() => pick(key)}>{label}</button>)}
+      </div>
+    </div>
+    {section === 'rates' ? <RatesEditor password={password} onLogout={onLogout} /> : <TransfersEditor password={password} onLogout={onLogout} />}
+  </>
 }
 
 export default function Admin() {
