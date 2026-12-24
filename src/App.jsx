@@ -10,9 +10,9 @@ import { BASES, CODES, CURRENCIES, convert, formatRate, manualQuote, officialRat
 
 const NAV = [
   ['الرئيسية', '#home'],
+  ['حساباتنا', '#transfers'],
   ['خدماتنا', '#services'],
   ['أسعار العملات', '#rates'],
-  ['حساباتنا', '#transfers'],
   ['من نحن', '#about'],
   ['تواصل معنا', '#contact'],
 ]
@@ -267,7 +267,7 @@ export default function App() {
             <p className="hero-text">صرافة وتحويل أموال ودفع إلكتروني بخدمة تجمع بين السرعة والأمان والشفافية.</p>
             <div className="hero-actions">
               <a className="button button-large" href="#contact">ابدأ التحويل الآن <ArrowLeft size={18} /></a>
-              <a className="button button-ghost button-large" href="#rates">شاهد الأسعار <ArrowUpLeft size={18} /></a>
+              <a className="button button-ghost button-large" href="#transfers">حساباتنا <ArrowUpLeft size={18} /></a>
             </div>
             <ul className="trust-row">
               <li><ShieldCheck /> معاملات آمنة</li>
@@ -290,6 +290,8 @@ export default function App() {
           {[...TICKER, ...TICKER].map((t, i) => <span key={i}>{t}<i /></span>)}
         </div>
       </div>
+
+      <Transfers whatsapp={CONTACT.whatsapp} Eyebrow={Eyebrow} />
 
       <section id="services" className="section container">
         <div className="section-head">
@@ -322,8 +324,6 @@ export default function App() {
           <RatesPanel manual={manual} official={official} />
         </div>
       </section>
-
-      <Transfers whatsapp={CONTACT.whatsapp} Eyebrow={Eyebrow} />
 
       <section className="section container">
         <div className="section-head centered">
