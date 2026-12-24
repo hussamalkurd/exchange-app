@@ -5,12 +5,14 @@ import {
   CreditCard, X, Zap, Send, Globe2, HandCoins, MessageCircle, BriefcaseBusiness,
 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
+import Transfers from './Transfers'
 import { BASES, CODES, CURRENCIES, convert, formatRate, manualQuote, officialRate, useManualRates, useOfficialRates } from './rates'
 
 const NAV = [
   ['الرئيسية', '#home'],
   ['خدماتنا', '#services'],
   ['أسعار العملات', '#rates'],
+  ['حساباتنا', '#transfers'],
   ['من نحن', '#about'],
   ['تواصل معنا', '#contact'],
 ]
@@ -321,6 +323,8 @@ export default function App() {
         </div>
       </section>
 
+      <Transfers whatsapp={CONTACT.whatsapp} Eyebrow={Eyebrow} />
+
       <section className="section container">
         <div className="section-head centered">
           <Eyebrow>قيمتنا المضافة</Eyebrow>
@@ -433,7 +437,7 @@ export default function App() {
           <Brand />
           <p>شركة الدولار توب للصرافة والدفع الإلكتروني. حلول مالية مصممة لتمنحك تجربة أكثر وضوحاً وثقة.</p>
         </div>
-        <nav aria-label="روابط سريعة"><h4>روابط سريعة</h4>{NAV.slice(0, 4).map(([t, h]) => <a href={h} key={h}>{t}</a>)}</nav>
+        <nav aria-label="روابط سريعة"><h4>روابط سريعة</h4>{NAV.slice(0, 5).map(([t, h]) => <a href={h} key={h}>{t}</a>)}</nav>
         <div><h4>الخدمات</h4><a href="#services">صرف العملات</a><a href="#services">التحويلات المالية</a><a href="#services">خدمات الشركات</a><a href="#services">الدفع الإلكتروني</a></div>
         <div><h4>تواصل معنا</h4>{CONTACT.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}><bdi dir="ltr">{p.label}</bdi></a>)}<a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><a href={CONTACT.map} target="_blank" rel="noreferrer">{CONTACT.address}</a></div>
       </div>

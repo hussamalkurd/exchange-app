@@ -580,3 +580,85 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Transfer accounts ---------- */
+.transfers .section-head { margin-bottom: 28px; }
+.transfer-alert {
+  display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; margin-bottom: 22px;
+  background: var(--gold-soft); border: 1px solid #ecd9a6; border-radius: var(--radius);
+}
+.transfer-alert svg { flex: none; margin-top: 3px; color: var(--gold-text); }
+.transfer-alert p { margin: 0; color: var(--text); font-size: 15px; }
+.transfer-alert b { color: var(--ink); }
+.country-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.country-chips button {
+  padding: 8px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 14.5px; font-weight: 600; color: var(--text); cursor: pointer; transition: border-color .2s, background .2s, color .2s;
+}
+.country-chips button:hover { border-color: var(--gold); color: var(--ink); }
+.country-chips button[aria-pressed='true'] { background: var(--black); border-color: var(--black); color: var(--gold-light); }
+.country-chips small { font-weight: 500; opacity: .75; }
+.transfer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.transfer-card {
+  display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+}
+.transfer-card header h3 { margin-top: 4px; font-size: 18px; line-height: 1.5; }
+.transfer-country { color: var(--gold-text); font-size: 13.5px; font-weight: 700; }
+.transfer-details { display: grid; gap: 6px; margin: 0; padding: 10px; list-style: none; background: var(--pale); border-radius: var(--radius-sm); }
+.transfer-details li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 14.5px; font-weight: 600; }
+.transfer-details .detail-text { display: grid; min-width: 0; line-height: 1.5; }
+.transfer-details .detail-text small { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.transfer-details bdi { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.transfer-details button {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); cursor: pointer;
+}
+.transfer-details button:hover { color: var(--ink); border-color: var(--gold); }
+.transfer-meta { display: grid; gap: 6px; margin: 0; font-size: 14.5px; }
+.transfer-meta div { display: flex; justify-content: space-between; gap: 12px; }
+.transfer-meta dt { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.transfer-meta dd { margin: 0; font-weight: 600; text-align: end; }
+.transfer-meta .cut dd { color: var(--gold-text); font-weight: 700; }
+.transfer-notes { margin: 0; color: var(--text); font-size: 14px; white-space: pre-line; }
+.transfer-cta { margin-top: auto; }
+@media (max-width: 1024px) { .transfer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .transfer-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Admin: section tabs and transfer editor */
+.admin-sections { display: flex; gap: 6px; margin-bottom: 18px; }
+.admin-sections button {
+  padding: 10px 18px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  font-weight: 700; color: var(--text); cursor: pointer;
+}
+.admin-sections button[aria-pressed='true'] { background: var(--black); border-color: var(--black); color: var(--gold-light); }
+.method-list { display: grid; gap: 14px; }
+.method-editor { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.method-editor.inactive { background: var(--pale); }
+.method-editor.inactive .method-fields { opacity: .6; }
+.method-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.method-editor-head b { font-size: 16px; }
+.method-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.method-actions button, .method-actions label {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.method-actions button:disabled { opacity: .4; cursor: default; }
+.method-actions .danger { color: #a3261b; }
+.method-actions input { accent-color: var(--gold); }
+.method-fields { display: grid; grid-template-columns: 90px 1fr 2fr; gap: 10px; }
+.method-fields label { display: grid; gap: 4px; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.method-fields .wide { grid-column: 1 / -1; }
+.method-fields .row3 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.method-fields input, .method-fields textarea {
+  width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink); font-size: 15px; font-weight: 500;
+}
+.method-fields textarea { resize: vertical; line-height: 1.7; }
+.method-fields input:focus, .method-fields textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
+.admin-add { margin-top: 14px; }
+@media (max-width: 640px) {
+  .method-fields, .method-fields .row3 { grid-template-columns: minmax(0, 1fr); }
+}
+.admin-sections-wrap { padding-top: 28px; }
+.admin-sections-wrap + .admin-body, .admin-sections-wrap + .admin-loading { padding-top: 0; }
