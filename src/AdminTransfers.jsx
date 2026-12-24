@@ -70,7 +70,7 @@ function MethodEditor({ method, first, last, invalid, onChange, onMove, onRemove
           <CountryField method={method} onChange={onChange} />
         </div>
         {input('title', 'اسم الحساب (يظهر كعنوان)', { placeholder: 'مثلاً: بنك كويت ترك – حساب دولار', maxLength: 80 })}
-        <label>نص الحساب كامل، بيظهر على الموقع زي ما هو (الإيموجي والسطور، و*نص بين نجمتين* بيطلع عريض)
+        <label>تفاصيل الحساب
           <textarea rows="14" value={method.text} onChange={set('text')} maxLength={4000} dir="auto" placeholder="الصق هون تفاصيل الحساب والتعليمات زي ما بتبعتها على واتساب" />
         </label>
         {input('cut', 'سعر القص (اختياري)', { placeholder: 'مثلاً 5٪', maxLength: 80 })}
