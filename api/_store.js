@@ -8,7 +8,7 @@ import { quoteProblem } from '../src/data/rate-rules.js'
 import { getOfficialRates } from './_boi.js'
 
 const KEY = 'dollar-top:manual-rates'
-const BASES = ['ILS', 'JOD', 'EGP', 'USD']
+const BASES = ['ILS', 'JOD', 'EGP', 'USD', 'EUR']
 const CODES = ['ILS', 'USD', 'JOD', 'EGP', 'EUR']
 const MAX_LOGIN_FAILURES = 10
 const LOCKOUT_SECONDS = 15 * 60
