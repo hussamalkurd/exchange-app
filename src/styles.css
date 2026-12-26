@@ -701,33 +701,7 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
 .copy-all.done { border-color: #2e7d4f; color: #2e7d4f; }
 .copy-all + .transfer-cta { margin-top: 0; }
 
-/* One rates table: every currency against the shekel and the dollar */
-.rate-table-wide thead th.group { text-align: center; color: var(--ink); font-weight: 700; padding-bottom: 4px; }
-.rate-table-wide thead tr:first-child th { border-radius: 0; }
-.rate-table-wide thead tr:first-child th:first-child { border-start-start-radius: 10px; }
-.rate-table-wide thead tr:first-child th:last-child { border-start-end-radius: 10px; }
-.rate-table-wide thead tr:last-child th { padding-top: 4px; }
-.rate-table-wide thead tr:last-child th:last-child { border-end-end-radius: 10px; border-start-end-radius: 0; }
-.rate-table-wide thead tr:last-child th:first-child { border-radius: 0; }
-.rate-table-wide thead th:not(:first-child), .rate-table-wide td { width: auto; }
-.rate-table-wide td.same { text-align: center; color: #c9c2b4; }
-.admin-table-wide { min-width: 820px; }
-.admin-table-wide thead th.group { text-align: center; color: var(--ink); font-weight: 700; }
-.admin-table-wide td { width: auto; }
-.admin-table-wide td.same { text-align: center; color: #c9c2b4; }
 .admin-table input.bad { border-color: #d64545; background: #fff7f7; }
-@media (max-width: 560px) {
-  .rate-table-wide thead th, .rate-table-wide tbody th, .rate-table-wide td { padding-inline: 5px; }
-  .rate-table-wide td { font-size: 13px; }
-  .rate-table-wide .currency-name { gap: 6px; }
-}
-.rate-table-wide thead th:not(:first-child), .rate-table-wide td { text-align: center; }
-.admin-table-wide thead th { border-radius: 0 !important; }
-.admin-table-wide thead tr:first-child th:first-child { border-start-start-radius: 10px !important; border-end-start-radius: 10px !important; }
-.admin-table-wide thead tr:first-child th:last-child { border-start-end-radius: 10px !important; }
-.admin-table-wide thead tr:last-child th:last-child { border-end-end-radius: 10px !important; }
-.admin-table-wide tbody th .currency-name { white-space: nowrap; }
-.admin-table-wide thead th:not(:first-child), .admin-table-wide td.official { text-align: center; }
 
 /* Professional account cards */
 .transfer-card { gap: 16px; padding: 24px; }

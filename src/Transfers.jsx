@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Check, Copy, MessageCircle, Percent } from 'lucide-react'
+import { AlertTriangle, Check, Copy, MessageCircle } from 'lucide-react'
 import defaults from './data/default-transfers.js'
 import { COPYABLE, textOf } from './data/transfer-text.js'
 
@@ -145,7 +145,7 @@ function MethodCard({ method, whatsapp }) {
     <article className="transfer-card">
       <header>
         <h3><span aria-hidden="true">{method.flag}</span> {method.title}</h3>
-        {method.cut && <span className="cut-badge"><Percent size={14} aria-hidden="true" /> سعر القص: <b>{method.cut}</b></span>}
+        {method.cut && <span className="cut-badge">سعر القص: <b><bdi>{method.cut}</bdi></b></span>}
       </header>
       <FormattedText text={textOf(method)} title={method.title} />
       <CopyAllButton text={`${method.flag} ${method.title}\n\n${textOf(method)}`} />
