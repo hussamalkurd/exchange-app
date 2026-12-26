@@ -18,6 +18,22 @@ function useTransfers() {
   return data
 }
 
+function CopyAllButton({ text }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch { /* clipboard blocked */ }
+  }
+  return (
+    <button type="button" className={`button button-block copy-all ${copied ? 'done' : ''}`} onClick={copy}>
+      {copied ? <Check size={17} /> : <Copy size={17} />} {copied ? 'تم نسخ الحساب' : 'نسخ الحساب كامل'}
+    </button>
+  )
+}
+
 function CopyButton({ value }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
@@ -70,6 +86,7 @@ function MethodCard({ method, whatsapp }) {
         {method.cut && <span className="cut-badge"><Percent size={14} aria-hidden="true" /> سعر القص: <b>{method.cut}</b></span>}
       </header>
       <FormattedText text={textOf(method)} />
+      <CopyAllButton text={`${method.flag} ${method.title}\n\n${textOf(method)}`} />
       <a className="button button-block transfer-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
         <MessageCircle size={17} /> أرسل الإشعار عبر واتساب
       </a>
