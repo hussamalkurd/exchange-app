@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft, ArrowUpDown, ArrowUpLeft, Banknote, Check, ChevronDown,
   Clock3, Headphones, Landmark, Mail, MapPin, Menu, ShieldCheck,
@@ -141,19 +141,26 @@ function Converter({ manual, official }) {
 }
 
 function RatesPanel({ manual, official }) {
-  const [base, setBase] = useState(BASES[0])
-  const rows = CODES.filter((c) => c !== base && (manualQuote(manual, base, c, official) || official.status !== 'error'))
   const officialNote = {
     loading: 'جارٍ تحميل السعر الرسمي…',
     ready: `السعر الرسمي: ${official.date ? dateFmt.format(new Date(official.date)) : ''}`,
     error: 'تعذّر تحميل السعر الرسمي حالياً',
   }[official.status]
 
+  // Our price when we have one, otherwise the official rate in grey.
+  const cell = (base, code, side) => {
+    const q = manualQuote(manual, base, code, official)
+    if (q) return <td dir="ltr">{formatRate(q[side])}</td>
+    const off = officialRate(official, base, code)
+    if (off === undefined && official.status === 'loading') return <td dir="ltr"><span className="skeleton" /></td>
+    return <td dir="ltr" className="official" title="السعر الرسمي">{formatRate(off)}</td>
+  }
+
   return (
     <div className="rates-panel">
       <div className="rates-panel-head">
         <div>
-          <h3>أسعار العملات مقابل {CURRENCIES[base].name}</h3>
+          <h3>أسعار العملات مقابل الشيكل والدولار</h3>
           <p>
             <span className="pulse" aria-hidden="true" />
             {officialNote} · أسعارنا: {dateTimeFmt.format(new Date(manual.updatedAt))}{manual.demo && ' (تجريبية)'}
@@ -161,40 +168,35 @@ function RatesPanel({ manual, official }) {
         </div>
         <Clock3 size={20} aria-hidden="true" />
       </div>
-      <div className="base-tabs" role="group" aria-label="العملة الأساسية">
-        {BASES.map((b) => (
-          <button key={b} type="button" aria-pressed={b === base} onClick={() => setBase(b)}>
-            <span aria-hidden="true">{CURRENCIES[b].flag}</span> {CURRENCIES[b].tab ?? CURRENCIES[b].name}
-          </button>
-        ))}
-      </div>
-      <table className="rate-table">
+      <table className="rate-table rate-table-wide">
         <thead>
-          <tr><th scope="col">العملة</th><th scope="col">السعر الرسمي</th><th scope="col">نشتري</th><th scope="col">نبيع</th></tr>
+          <tr>
+            <th scope="col" rowSpan="2">العملة</th>
+            {BASES.map((b) => <th scope="colgroup" colSpan="2" key={b} className="group"><span aria-hidden="true">{CURRENCIES[b].flag}</span> بـ{CURRENCIES[b].tab}</th>)}
+          </tr>
+          <tr>
+            {BASES.map((b) => [<th scope="col" key={`${b}b`}>نشتري</th>, <th scope="col" key={`${b}s`}>نبيع</th>])}
+          </tr>
         </thead>
         <tbody>
-          {rows.map((code) => {
-            const q = manualQuote(manual, base, code, official)
-            const off = officialRate(official, base, code)
-            return (
-              <tr key={code}>
-                <th scope="row">
-                  <span className="currency-name">
-                    <span className="flag" aria-hidden="true">{CURRENCIES[code].flag}</span>
-                    <span><span className="currency-label">{CURRENCIES[code].name}</span><small dir="ltr">{code}</small></span>
-                  </span>
-                </th>
-                <td dir="ltr" className="official">{off === undefined && official.status === 'loading' ? <span className="skeleton" /> : formatRate(off)}</td>
-                <td dir="ltr">{formatRate(q?.buy)}</td>
-                <td dir="ltr">{formatRate(q?.sell)}</td>
-              </tr>
-            )
-          })}
+          {CODES.map((code) => (
+            <tr key={code}>
+              <th scope="row">
+                <span className="currency-name">
+                  <span className="flag" aria-hidden="true">{CURRENCIES[code].flag}</span>
+                  <span><span className="currency-label">{CURRENCIES[code].name}</span><small dir="ltr">{code}</small></span>
+                </span>
+              </th>
+              {BASES.map((b) => (b === code
+                ? <td key={b} colSpan="2" className="same">—</td>
+                : [<Fragment key={`${b}b`}>{cell(b, code, 'buy')}</Fragment>, <Fragment key={`${b}s`}>{cell(b, code, 'sell')}</Fragment>]))}
+            </tr>
+          ))}
         </tbody>
       </table>
       <p className="disclaimer">
-        السعر الرسمي هو السعر التمثيلي المنشور من بنك إسرائيل ويتحدّث تلقائياً.
-        أسعار الشراء والبيع هي أسعار الدولار توب{manual.demo ? ' (حالياً أرقام تجريبية)' : ''}، ويرجى التواصل لتأكيد السعر النهائي لمعاملتك.
+        الأرقام الغامقة هي أسعار الدولار توب{manual.demo ? ' (حالياً أرقام تجريبية)' : ''}، والرمادية هي السعر الرسمي من بنك إسرائيل إذا ما في سعر عندنا.
+        يرجى التواصل لتأكيد السعر النهائي لمعاملتك.
       </p>
     </div>
   )

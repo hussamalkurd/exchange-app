@@ -10,7 +10,8 @@ export const CURRENCIES = {
   EUR: { flag: '🇪🇺', name: 'اليورو', tab: 'اليورو' },
 }
 export const CODES = Object.keys(CURRENCIES)
-export const BASES = ['ILS', 'JOD', 'EGP', 'USD', 'EUR']
+// Prices are quoted against these two currencies (one table on the site and in /admin).
+export const BASES = ['ILS', 'USD']
 
 /**
  * Company buy/sell quote for 1 `code` priced in `base`, or undefined.
