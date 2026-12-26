@@ -728,3 +728,22 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
 .admin-table-wide thead tr:last-child th:last-child { border-end-end-radius: 10px !important; }
 .admin-table-wide tbody th .currency-name { white-space: nowrap; }
 .admin-table-wide thead th:not(:first-child), .admin-table-wide td.official { text-align: center; }
+
+/* Professional account cards */
+.transfer-card { gap: 16px; padding: 24px; }
+.transfer-card header h3 { font-size: 19px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.wa-text { padding: 0; background: none; border: 0; border-radius: 0; font-size: 14.5px; line-height: 1.8; color: var(--text); }
+.wa-text p { margin: 0; }
+.wa-text strong { color: var(--ink); }
+.wa-text .wa-gap { height: 8px; }
+.wa-hr { height: 1px; margin: 14px 0; border: 0; background: var(--line); }
+.wa-h { margin: 6px 0 6px; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.6; }
+.wa-h strong { font-weight: 700; }
+.wa-field { display: grid; gap: 2px; margin: 6px 0; }
+.wa-label { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.wa-value {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0;
+  padding: 8px 8px 8px 12px; padding-inline-start: 12px; background: var(--pale); border: 1px solid var(--line); border-radius: 10px;
+}
+.wa-value bdi { min-width: 0; color: var(--ink); font-weight: 700; font-size: 15px; letter-spacing: .2px; overflow-wrap: anywhere; text-align: right; flex: 1; }
+.wa-value .copy-chip { flex: none; margin: 0; width: 30px; height: 30px; }
