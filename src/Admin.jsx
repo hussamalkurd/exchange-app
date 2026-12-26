@@ -92,6 +92,7 @@ function RatesEditor({ password, onLogout }) {
   const official = useOfficialRates()
   const [saved, setSaved] = useState(null)
   const [draft, setDraft] = useState(null)
+  const [base, setBase] = useState(BASES[0])
   const [margin, setMargin] = useState('0.5')
   const [status, setStatus] = useState({ type: 'idle' })
 
@@ -115,7 +116,7 @@ function RatesEditor({ password, onLogout }) {
     return <div className="admin-loading">{status.type === 'error' ? status.text : 'جارٍ تحميل الأسعار…'}</div>
   }
 
-  const setCell = (base, code, field, value) => {
+  const setCell = (code, field, value) => {
     setStatus({ type: 'idle' })
     setDraft((d) => ({ ...d, bases: { ...d.bases, [base]: { ...d.bases[base], [code]: { ...d.bases[base][code], [field]: value.replace(/[^\d.,]/g, '') } } } }))
   }
@@ -123,22 +124,21 @@ function RatesEditor({ password, onLogout }) {
   const fillFromOfficial = () => {
     const m = Number(margin) / 100
     if (!Number.isFinite(m) || m < 0 || m > 0.2) { setStatus({ type: 'error', text: 'الهامش لازم يكون بين 0 و 20٪' }); return }
-    const bases = {}
-    for (const base of BASES) {
-      bases[base] = {}
-      for (const code of Object.keys(draft.bases[base])) {
-        const off = officialRate(official, base, code)
-        bases[base][code] = off ? { buy: round(off * (1 - m)), sell: round(off * (1 + m)) } : draft.bases[base][code]
-      }
+    const filled = {}
+    for (const code of Object.keys(draft.bases[base])) {
+      const off = officialRate(official, base, code)
+      filled[code] = off ? { buy: round(off * (1 - m)), sell: round(off * (1 + m)) } : draft.bases[base][code]
     }
-    setDraft((d) => ({ ...d, bases }))
-    setStatus({ type: 'info', text: 'تمت تعبئة كل الأسعار من السعر الرسمي. راجعها واضغط حفظ.' })
+    setDraft((d) => ({ ...d, bases: { ...d.bases, [base]: filled } }))
+    setStatus({ type: 'info', text: `تمت تعبئة أسعار ${CURRENCIES[base].tab} من السعر الرسمي. راجعها واضغط حفظ.` })
   }
 
   const save = async () => {
     const bad = Object.keys(errors)
     if (bad.length) {
-      setStatus({ type: 'error', text: `في ${bad.length} سعر غلط أو ناقص (معلّمين بالأحمر)، صلّحهم قبل الحفظ` })
+      const [b] = bad[0].split('.')
+      setBase(b)
+      setStatus({ type: 'error', text: `في ${bad.length} سعر غلط أو ناقص (أول واحد بتبويب ${CURRENCIES[b].tab})، صلّحهم قبل الحفظ` })
       return
     }
     setStatus({ type: 'saving' })
@@ -151,6 +151,9 @@ function RatesEditor({ password, onLogout }) {
       setStatus({ type: 'error', text: err.message })
     }
   }
+
+  const rows = Object.entries(draft.bases[base])
+  const countFor = (b) => Object.values(draft.bases[b]).filter((r) => r.buy || r.sell).length
 
   return (
     <div className="admin-body container">
@@ -166,47 +169,39 @@ function RatesEditor({ password, onLogout }) {
           </label>
         </div>
 
+        <div className="base-tabs" role="group" aria-label="العملة الأساسية">
+          {BASES.map((b) => (
+            <button key={b} type="button" aria-pressed={b === base} onClick={() => setBase(b)}>
+              <span aria-hidden="true">{CURRENCIES[b].flag}</span> {CURRENCIES[b].tab} <small>({countFor(b)})</small>
+            </button>
+          ))}
+        </div>
+
         <p className="admin-hint">
-          سعر كل عملة بالشيكل وبالدولار، لكل وحدة واحدة منها. اترك الخانتين فاضيات إذا ما بتتعاملوا بهاد السعر.
+          الأسعار بـ<b>{CURRENCIES[base].name}</b> لكل وحدة واحدة من العملة. اترك الخانتين فاضيات إذا ما بتتعاملوا بهاي العملة.
         </p>
 
         <div className="admin-table-wrap">
-          <table className="admin-table admin-table-wide">
+          <table className="admin-table">
             <thead>
-              <tr>
-                <th scope="col" rowSpan="2">العملة</th>
-                {BASES.map((base) => <th scope="colgroup" colSpan="3" key={base} className="group">مقابل {CURRENCIES[base].tab} {CURRENCIES[base].flag}</th>)}
-              </tr>
-              <tr>
-                {BASES.map((base) => [
-                  <th scope="col" key={`${base}o`}>الرسمي</th>,
-                  <th scope="col" key={`${base}b`}>نشتري</th>,
-                  <th scope="col" key={`${base}s`}>نبيع</th>,
-                ])}
-              </tr>
+              <tr><th scope="col">العملة</th><th scope="col">السعر الرسمي</th><th scope="col">نشتري</th><th scope="col">نبيع</th></tr>
             </thead>
             <tbody>
-              {CODES.map((code) => {
-                const rowErrors = BASES.map((base) => errors[`${base}.${code}`] && `مقابل ${CURRENCIES[base].tab}: ${errors[`${base}.${code}`]}`).filter(Boolean)
+              {rows.map(([code, cell]) => {
+                const off = officialRate(official, base, code)
+                const err = errors[`${base}.${code}`]
                 return (
-                  <tr key={code} className={rowErrors.length ? 'has-error' : ''}>
+                  <tr key={code} className={err ? 'has-error' : ''}>
                     <th scope="row">
                       <span className="currency-name">
                         <span className="flag" aria-hidden="true">{CURRENCIES[code].flag}</span>
                         <span>{CURRENCIES[code].name}<small dir="ltr">{code}</small></span>
                       </span>
-                      {rowErrors.map((e) => <span key={e} className="admin-cell-note error">{e}</span>)}
+                      {err && <span className="admin-cell-note error">{err}</span>}
                     </th>
-                    {BASES.map((base) => {
-                      if (base === code) return <td key={base} colSpan="3" className="same">—</td>
-                      const cell = draft.bases[base][code]
-                      const bad = errors[`${base}.${code}`] ? 'bad' : ''
-                      return [
-                        <td key={`${base}o`} dir="ltr" className="official">{formatRate(officialRate(official, base, code))}</td>,
-                        <td key={`${base}b`}><input className={bad} dir="ltr" inputMode="decimal" aria-label={`سعر شراء ${code} بـ${CURRENCIES[base].tab}`} value={cell.buy} onChange={(e) => setCell(base, code, 'buy', e.target.value)} placeholder="—" /></td>,
-                        <td key={`${base}s`}><input className={bad} dir="ltr" inputMode="decimal" aria-label={`سعر بيع ${code} بـ${CURRENCIES[base].tab}`} value={cell.sell} onChange={(e) => setCell(base, code, 'sell', e.target.value)} placeholder="—" /></td>,
-                      ]
-                    })}
+                    <td dir="ltr" className="official">{formatRate(off)}</td>
+                    <td><input dir="ltr" inputMode="decimal" aria-label={`سعر شراء ${code}`} value={cell.buy} onChange={(e) => setCell(code, 'buy', e.target.value)} placeholder="—" /></td>
+                    <td><input dir="ltr" inputMode="decimal" aria-label={`سعر بيع ${code}`} value={cell.sell} onChange={(e) => setCell(code, 'sell', e.target.value)} placeholder="—" /></td>
                   </tr>
                 )
               })}
@@ -216,7 +211,7 @@ function RatesEditor({ password, onLogout }) {
 
         <div className="admin-fill">
           <Wand2 size={18} aria-hidden="true" />
-          <span>تعبئة كل الأسعار من السعر الرسمي بهامش</span>
+          <span>تعبئة أسعار {CURRENCIES[base].tab} من السعر الرسمي بهامش</span>
           <input dir="ltr" inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value)} aria-label="الهامش بالنسبة المئوية" />
           <span>٪</span>
           <button type="button" className="button button-ghost-dark" onClick={fillFromOfficial} disabled={official.status !== 'ready'}>تعبئة</button>
