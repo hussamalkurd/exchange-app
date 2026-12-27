@@ -73,7 +73,7 @@ function MethodEditor({ method, first, last, invalid, onChange, onMove, onRemove
         <label>تفاصيل الحساب
           <textarea rows="14" value={method.text} onChange={set('text')} maxLength={4000} dir="auto" placeholder="الصق هون تفاصيل الحساب والتعليمات زي ما بتبعتها على واتساب" />
         </label>
-        {input('cut', 'سعر القص (اختياري)', { placeholder: 'مثلاً 5٪', maxLength: 80 })}
+        {input('cut', 'سعر القص لهاد الحساب (اختياري)', { placeholder: 'اكتبه زي ما بدك يظهر بالظبط، مثلاً 0.77', maxLength: 80 })}
       </div>
     </div>
   )
