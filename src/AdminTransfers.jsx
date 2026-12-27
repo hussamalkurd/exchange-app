@@ -6,13 +6,13 @@ import { textOf } from './data/transfer-text.js'
 import defaults from './data/default-transfers.js'
 
 const PATH = '/api/transfers'
-const FIELDS = ['country', 'flag', 'title', 'text']
+const FIELDS = ['country', 'flag', 'title', 'text', 'cut']
 const OTHER = '__other'
 const dateTimeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 const blank = (country = '') => ({
   id: `m${Date.now().toString(36)}`, country, flag: FLAG_OF[country] ?? '',
-  title: '', text: '', active: true,
+  title: '', text: '', cut: '', active: true,
 })
 // One text block per account; older accounts with separate fields are merged into it.
 const normalize = (methods) => methods.map((m) => ({
@@ -73,6 +73,7 @@ function MethodEditor({ method, first, last, invalid, onChange, onMove, onRemove
         <label>تفاصيل الحساب
           <textarea rows="14" value={method.text} onChange={set('text')} maxLength={4000} dir="auto" placeholder="الصق هون تفاصيل الحساب والتعليمات زي ما بتبعتها على واتساب" />
         </label>
+        {input('cut', 'سعر القص (اختياري)', { placeholder: 'مثلاً 5٪', maxLength: 80 })}
       </div>
     </div>
   )
@@ -83,7 +84,6 @@ const problemOf = (m) => (!m.country.trim() ? 'اختر الدولة' : !m.title
 export default function TransfersEditor({ password, onLogout }) {
   const [saved, setSaved] = useState(null)
   const [methods, setMethods] = useState(null)
-  const [cut, setCut] = useState('')
   const [filter, setFilter] = useState('')
   const [status, setStatus] = useState({ type: 'idle' })
   const [showErrors, setShowErrors] = useState(false)
@@ -92,11 +92,11 @@ export default function TransfersEditor({ password, onLogout }) {
 
   useEffect(() => {
     api('GET', null, null, PATH)
-      .then((d) => { setSaved(d); setMethods(normalize(d.methods)); setCut(d.cut ?? '') })
+      .then((d) => { setSaved(d); setMethods(normalize(d.methods)) })
       .catch((err) => setStatus({ type: 'error', text: `تعذّر تحميل الحسابات: ${err.message}` }))
   }, [])
 
-  const dirty = methods && saved && (cut !== (saved.cut ?? '') || JSON.stringify(methods) !== JSON.stringify(normalize(saved.methods)))
+  const dirty = methods && saved && JSON.stringify(methods) !== JSON.stringify(normalize(saved.methods))
 
   useEffect(() => {
     if (!dirty) return
@@ -149,7 +149,8 @@ export default function TransfersEditor({ password, onLogout }) {
 
   const loadDefaults = () => {
     if (!confirm('بدك تستبدل كل الحسابات هون بالنصوص الجاهزة؟ (سعر القص بيضل زي ما هو، وما بيتغير إشي على الموقع إلا لما تضغط حفظ)')) return
-    update(() => normalize(defaults.methods))
+    const cutById = Object.fromEntries(methods.map((m) => [m.id, m.cut]))
+    update(() => normalize(defaults.methods).map((m) => ({ ...m, cut: cutById[m.id] ?? '' })))
     setFilter('')
   }
 
@@ -164,8 +165,8 @@ export default function TransfersEditor({ password, onLogout }) {
     }
     setStatus({ type: 'saving' })
     try {
-      const d = await api('PUT', password, { cut, methods }, PATH)
-      setSaved(d); setMethods(normalize(d.methods)); setCut(d.cut ?? ''); setShowErrors(false)
+      const d = await api('PUT', password, { methods }, PATH)
+      setSaved(d); setMethods(normalize(d.methods)); setShowErrors(false)
       setStatus({ type: 'success', text: 'تم حفظ الحسابات، وبتظهر على الموقع خلال ثواني.' })
     } catch (err) {
       if (/كلمة السر/.test(err.message)) onLogout()
@@ -192,11 +193,6 @@ export default function TransfersEditor({ password, onLogout }) {
             </button>
           </div>
         </div>
-
-        <label className="global-cut">سعر القص (بيظهر على كل الحسابات)
-          <input value={cut} onChange={(e) => { setStatus({ type: 'idle' }); setCut(e.target.value) }} maxLength={80} placeholder="اكتبه زي ما بدك يظهر بالظبط" />
-          <small>اتركه فاضي إذا ما بدك يظهر.</small>
-        </label>
 
         <div className="country-chips" role="group" aria-label="عرض حسب الدولة">
           <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>الكل <small>({methods.length})</small></button>
