@@ -721,9 +721,3 @@ footer { background: var(--black); color: var(--on-dark); padding-top: 72px; bor
 }
 .wa-value bdi { min-width: 0; color: var(--ink); font-weight: 700; font-size: 15px; letter-spacing: .2px; overflow-wrap: anywhere; text-align: right; flex: 1; }
 .wa-value .copy-chip { flex: none; margin: 0; width: 30px; height: 30px; }
-
-/* One سعر القص for all transfer accounts (admin) */
-.global-cut { display: grid; gap: 6px; max-width: 420px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fffaf0; font-weight: 700; font-size: 15px; }
-.global-cut input { font: inherit; font-weight: 600; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-.global-cut input:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
-.global-cut small { font-weight: 500; color: var(--muted); font-size: 13px; }
