@@ -6,7 +6,7 @@ import { authorize, loadDoc, saveDoc } from './_store.js'
 
 const KEY = 'dollar-top:transfer-accounts'
 const MAX_METHODS = 80
-const LIMITS = { country: 40, flag: 16, title: 80, text: 4000, details: 1500, min: 80, duration: 120, cut: 80, notes: 1500 }
+const LIMITS = { country: 40, flag: 16, title: 80, text: 4000, details: 1500, min: 80, duration: 120, notes: 1500 }
 
 export const loadTransfers = () => loadDoc(KEY, defaults)
 
@@ -30,7 +30,10 @@ export function validateTransfers(input) {
     ids.add(id)
     methods.push({ id, ...clean, active: m.active !== false })
   }
-  return { transfers: { updatedAt: new Date().toISOString(), methods } }
+  // One سعر القص for all accounts, shown exactly as typed.
+  const cut = String(input.cut ?? '').trim()
+  if (cut.length > 80) return { error: 'سعر القص طويل جداً' }
+  return { transfers: { updatedAt: new Date().toISOString(), cut, methods } }
 }
 
 /** Framework-neutral handler for /api/transfers (GET to read, PUT to save). */
