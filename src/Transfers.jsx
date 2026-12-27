@@ -139,13 +139,13 @@ function FormattedText({ text, title }) {
   )
 }
 
-function MethodCard({ method, whatsapp }) {
+function MethodCard({ method, cut, whatsapp }) {
   const message = `مرحباً، حوّلت عبر ${method.title} (${method.country}).\nاسم المرسل: \nالمبلغ: \nمرفق صورة الإشعار.`
   return (
     <article className="transfer-card">
       <header>
         <h3><span aria-hidden="true">{method.flag}</span> {method.title}</h3>
-        {method.cut && <span className="cut-badge">سعر القص: <b><bdi>{method.cut}</bdi></b></span>}
+        {cut && <span className="cut-badge">سعر القص: <b><bdi>{cut}</bdi></b></span>}
       </header>
       <FormattedText text={textOf(method)} title={method.title} />
       <CopyAllButton text={`${method.flag} ${method.title}\n\n${textOf(method)}`} />
@@ -195,7 +195,7 @@ export default function Transfers({ whatsapp, Eyebrow }) {
         <div className="transfer-group" key={g.name}>
           <h3 className="transfer-group-title"><span aria-hidden="true">{g.flag}</span> {g.name} <small>({g.items.length})</small></h3>
           <div className="transfer-grid">
-            {g.items.map((m) => <MethodCard key={m.id} method={m} whatsapp={whatsapp} />)}
+            {g.items.map((m) => <MethodCard key={m.id} method={m} cut={data.cut?.trim()} whatsapp={whatsapp} />)}
           </div>
         </div>
       ))}

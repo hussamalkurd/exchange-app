@@ -34,6 +34,7 @@ const m = (id, country, flag, title, text, active = true) => ({ id, country, fla
 
 export default {
   updatedAt: '2026-12-24T18:00:00+02:00',
+  cut: '',
   methods: [
     m('ye-north', 'اليمن', '🇾🇪', 'شبكات شمالية حصراً', `✨ *شبكات شمالية حصراً* ✨
 🔹 (نجم - حزمي - امتياز - أكوع … الخ)
