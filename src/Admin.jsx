@@ -16,7 +16,10 @@ function toDraft(rates) {
   const rows = {}
   for (const [code, base] of PAIRS) {
     const row = rates?.bases?.[base]?.find((r) => r.code === code)
-    rows[pairKey(code, base)] = { buy: row ? String(row.buy) : '', sell: row ? String(row.sell) : '' }
+    // A price saved the other way round (e.g. pound in dollars) is flipped, so it only needs saving again.
+    const flip = !row && rates?.bases?.[code]?.find((r) => r.code === base)
+    if (flip) rows[pairKey(code, base)] = { buy: round(1 / flip.sell), sell: round(1 / flip.buy) }
+    else rows[pairKey(code, base)] = { buy: row ? String(row.buy) : '', sell: row ? String(row.sell) : '' }
   }
   return { demo: Boolean(rates?.demo), rows }
 }
@@ -43,7 +46,7 @@ function fromDraft(draft, official) {
 }
 
 function round(n) {
-  const digits = n >= 100 ? 2 : n >= 1 ? 3 : n >= 0.1 ? 4 : 5
+  const digits = n >= 10 ? 2 : n >= 1 ? 3 : n >= 0.1 ? 4 : 5
   return String(Number(n.toFixed(digits)))
 }
 
@@ -99,7 +102,9 @@ function RatesEditor({ password, onLogout }) {
   }, [])
 
   const { payload, errors } = useMemo(() => (draft ? fromDraft(draft, official) : { payload: null, errors: {} }), [draft, official])
-  const dirty = draft && saved && JSON.stringify(draft) !== JSON.stringify(toDraft(saved))
+  // Also unsaved: a row filled in here (e.g. flipped) that isn't stored yet in this direction.
+  const unstored = draft && saved && PAIRS.some(([c, b]) => draft.rows[pairKey(c, b)].buy && !saved.bases?.[b]?.some((r) => r.code === c))
+  const dirty = draft && saved && (unstored || JSON.stringify(draft) !== JSON.stringify(toDraft(saved)))
 
   useEffect(() => {
     if (!dirty) return

@@ -11,7 +11,7 @@ export const CURRENCIES = {
 }
 export const CODES = Object.keys(CURRENCIES)
 // The pairs the company prices, as [currency, priced in]. The site and /admin show exactly these rows.
-export const PAIRS = [['USD', 'ILS'], ['JOD', 'ILS'], ['EGP', 'USD'], ['EUR', 'USD']]
+export const PAIRS = [['USD', 'ILS'], ['JOD', 'ILS'], ['USD', 'EGP'], ['EUR', 'USD']]
 export const BASES = [...new Set(PAIRS.map(([, base]) => base))]
 const isPair = (base, code) => PAIRS.some(([c, b]) => c === code && b === base)
 
