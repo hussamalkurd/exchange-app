@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import logoMark from './assets/logo-mark.png'
 import Transfers from './Transfers'
-import { BASES, CODES, CURRENCIES, convert, formatRate, manualQuote, officialRate, useManualRates, useOfficialRates } from './rates'
+import { CODES, CURRENCIES, PAIRS, convert, formatRate, manualQuote, officialRate, useManualRates, useOfficialRates } from './rates'
 
 const NAV = [
   ['الرئيسية', '#home'],
@@ -141,8 +141,7 @@ function Converter({ manual, official }) {
 }
 
 function RatesPanel({ manual, official }) {
-  const [base, setBase] = useState(BASES[0])
-  const rows = CODES.filter((c) => c !== base && (manualQuote(manual, base, c, official) || official.status !== 'error'))
+  const rows = PAIRS.filter(([code, base]) => manualQuote(manual, base, code, official) || official.status !== 'error')
   const officialNote = {
     loading: 'جارٍ تحميل السعر الرسمي…',
     ready: `السعر الرسمي: ${official.date ? dateFmt.format(new Date(official.date)) : ''}`,
@@ -153,7 +152,7 @@ function RatesPanel({ manual, official }) {
     <div className="rates-panel">
       <div className="rates-panel-head">
         <div>
-          <h3>أسعار العملات مقابل {CURRENCIES[base].name}</h3>
+          <h3>أسعار العملات</h3>
           <p>
             <span className="pulse" aria-hidden="true" />
             {officialNote} · أسعارنا: {dateTimeFmt.format(new Date(manual.updatedAt))}{manual.demo && ' (تجريبية)'}
@@ -161,27 +160,20 @@ function RatesPanel({ manual, official }) {
         </div>
         <Clock3 size={20} aria-hidden="true" />
       </div>
-      {BASES.length > 1 && <div className="base-tabs" role="group" aria-label="العملة الأساسية">
-        {BASES.map((b) => (
-          <button key={b} type="button" aria-pressed={b === base} onClick={() => setBase(b)}>
-            <span aria-hidden="true">{CURRENCIES[b].flag}</span> {CURRENCIES[b].tab ?? CURRENCIES[b].name}
-          </button>
-        ))}
-      </div>}
       <table className="rate-table">
         <thead>
           <tr><th scope="col">العملة</th><th scope="col">السعر الرسمي</th><th scope="col">نشتري</th><th scope="col">نبيع</th></tr>
         </thead>
         <tbody>
-          {rows.map((code) => {
+          {rows.map(([code, base]) => {
             const q = manualQuote(manual, base, code, official)
             const off = officialRate(official, base, code)
             return (
-              <tr key={code}>
+              <tr key={`${code}/${base}`}>
                 <th scope="row">
                   <span className="currency-name">
                     <span className="flag" aria-hidden="true">{CURRENCIES[code].flag}</span>
-                    <span><span className="currency-label">{CURRENCIES[code].name}</span><small dir="ltr">{code}</small></span>
+                    <span><span className="currency-label">{CURRENCIES[code].tab} / {CURRENCIES[base].tab}</span><small dir="ltr">{code}/{base}</small></span>
                   </span>
                 </th>
                 <td dir="ltr" className="official">{off === undefined && official.status === 'loading' ? <span className="skeleton" /> : formatRate(off)}</td>
@@ -318,7 +310,7 @@ export default function App() {
           <div className="rates-copy">
             <Eyebrow light>أسعار بشفافية</Eyebrow>
             <h2>أسعار العملات<br /><em>بكل وضوح.</em></h2>
-            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا مقابل الشيكل، لكل العملات اللي بنتعامل فيها.</p>
+            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا: الدولار والدينار مقابل الشيكل، والجنيه واليورو مقابل الدولار.</p>
             <a href="#contact" className="outline-button">تواصل لتأكيد السعر <ArrowLeft size={17} /></a>
           </div>
           <RatesPanel manual={manual} official={official} />
