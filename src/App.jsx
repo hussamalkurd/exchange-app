@@ -161,13 +161,13 @@ function RatesPanel({ manual, official }) {
         </div>
         <Clock3 size={20} aria-hidden="true" />
       </div>
-      <div className="base-tabs" role="group" aria-label="العملة الأساسية">
+      {BASES.length > 1 && <div className="base-tabs" role="group" aria-label="العملة الأساسية">
         {BASES.map((b) => (
           <button key={b} type="button" aria-pressed={b === base} onClick={() => setBase(b)}>
             <span aria-hidden="true">{CURRENCIES[b].flag}</span> {CURRENCIES[b].tab ?? CURRENCIES[b].name}
           </button>
         ))}
-      </div>
+      </div>}
       <table className="rate-table">
         <thead>
           <tr><th scope="col">العملة</th><th scope="col">السعر الرسمي</th><th scope="col">نشتري</th><th scope="col">نبيع</th></tr>
@@ -318,7 +318,7 @@ export default function App() {
           <div className="rates-copy">
             <Eyebrow light>أسعار بشفافية</Eyebrow>
             <h2>أسعار العملات<br /><em>بكل وضوح.</em></h2>
-            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا، بالشيكل والدولار، لكل العملات اللي بنتعامل فيها.</p>
+            <p>نعرض لك السعر الرسمي للبنك المركزي بجانب أسعار الشراء والبيع لدينا مقابل الشيكل، لكل العملات اللي بنتعامل فيها.</p>
             <a href="#contact" className="outline-button">تواصل لتأكيد السعر <ArrowLeft size={17} /></a>
           </div>
           <RatesPanel manual={manual} official={official} />

@@ -169,13 +169,13 @@ function RatesEditor({ password, onLogout }) {
           </label>
         </div>
 
-        <div className="base-tabs" role="group" aria-label="العملة الأساسية">
+        {BASES.length > 1 && <div className="base-tabs" role="group" aria-label="العملة الأساسية">
           {BASES.map((b) => (
             <button key={b} type="button" aria-pressed={b === base} onClick={() => setBase(b)}>
               <span aria-hidden="true">{CURRENCIES[b].flag}</span> {CURRENCIES[b].tab} <small>({countFor(b)})</small>
             </button>
           ))}
-        </div>
+        </div>}
 
         <p className="admin-hint">
           الأسعار بـ<b>{CURRENCIES[base].name}</b> لكل وحدة واحدة من العملة. اترك الخانتين فاضيات إذا ما بتتعاملوا بهاي العملة.
