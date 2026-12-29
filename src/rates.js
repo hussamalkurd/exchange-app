@@ -21,9 +21,14 @@ const isPair = (base, code) => PAIRS.some(([c, b]) => c === code && b === base)
  */
 export function manualQuote(manual, base, code, official) {
   if (!isPair(base, code)) return undefined // older saved prices for other pairs are ignored
+  // A price saved the other way round (e.g. pound in dollars) is flipped: our buy = 1 / their sell.
+  const flip = manual?.bases?.[code]?.find((r) => r.code === base)
   const q = manual?.bases?.[base]?.find((r) => r.code === code)
+    ?? (flip && { code, buy: round(1 / flip.sell), sell: round(1 / flip.buy) })
   return q && !quoteProblem(q.buy, q.sell, officialRate(official, base, code)) ? q : undefined
 }
+
+const round = (n) => Number(n.toFixed(n >= 10 ? 2 : n >= 1 ? 3 : n >= 0.1 ? 4 : 5))
 
 /** Official cross rate: price of 1 `code` in `base`, or undefined if unknown. */
 export function officialRate(official, base, code) {
