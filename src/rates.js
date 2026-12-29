@@ -10,14 +10,15 @@ export const CURRENCIES = {
   EUR: { flag: '🇪🇺', name: 'اليورو', tab: 'اليورو' },
 }
 export const CODES = Object.keys(CURRENCIES)
-// Prices are quoted against these two currencies (one table on the site and in /admin).
-export const BASES = ['ILS', 'USD']
+// All company prices are quoted against the shekel only.
+export const BASES = ['ILS']
 
 /**
  * Company buy/sell quote for 1 `code` priced in `base`, or undefined.
  * Quotes that break the sanity rules (e.g. a typo like 325 instead of 3.25) are hidden from customers.
  */
 export function manualQuote(manual, base, code, official) {
+  if (!BASES.includes(base)) return undefined // older saved prices against other currencies are ignored
   const q = manual?.bases?.[base]?.find((r) => r.code === code)
   return q && !quoteProblem(q.buy, q.sell, officialRate(official, base, code)) ? q : undefined
 }
